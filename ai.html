@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UMMA AI — Анализ госзакупок</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--b:#1a56db;--b2:#1e429f;--b3:#eff6ff;--b4:#dbeafe;--g:#059669;--g2:#ecfdf5;--g3:#a7f3d0;--r:#dc2626;--o:#ea580c;--p:#7c3aed;--y:#d97706;--g1:#f8fafc;--g2c:#f1f5f9;--g3c:#e2e8f0;--g5:#94a3b8;--g6:#64748b;--g7:#334155;--g8:#0f172a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--g1);color:var(--g8);min-height:100vh}
+#hdr{background:#fff;border-bottom:1px solid var(--g3c);position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.hi{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.li{width:36px;height:36px;background:linear-gradient(135deg,var(--b),var(--b2));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff}
+.lt{font-size:20px;font-weight:900}.la{color:var(--b)}
+.ht{font-size:13px;color:var(--g5);border-left:1px solid var(--g3c);padding-left:16px}
+.hr{margin-left:auto;display:flex;gap:8px;align-items:center}
+.hb{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--g2c);color:var(--g6)}
+.hb.bl{background:var(--b3);color:var(--b2)}
+/* CREDITS BADGE */
+.crbadge{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;color:#92400e;cursor:pointer}
+.crbadge.low{background:linear-gradient(135deg,#fef2f2,#fca5a5);border-color:#f87171;color:#991b1b}
+.crbadge.zero{background:linear-gradient(135deg,#7f1d1d,#991b1b);border-color:#dc2626;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+#ui{display:flex;align-items:center;gap:8px}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--b));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;cursor:pointer}
+.av.admin{background:linear-gradient(135deg,#dc2626,#9f1239)}
+.um{position:fixed;top:56px;right:20px;background:#fff;border:1px solid var(--g3c);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:220px;display:none;z-index:999}
+.um.show{display:block}
+.umi{padding:10px 12px;font-size:14px;color:var(--g7);cursor:pointer;border-radius:8px;display:flex;align-items:center;gap:8px}
+.umi:hover{background:var(--g2c)}
+.umi.red{color:var(--r)}
+.umi.gold{color:#92400e;background:#fef3c7}
+.sep{border-top:1px solid var(--g3c);margin:4px 0}
+#app{max-width:1200px;margin:0 auto;padding:28px 20px}
+/* AUTH */
+.aw{max-width:440px;margin:60px auto;background:#fff;border:1px solid var(--g3c);border-radius:20px;padding:36px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.at{font-size:26px;font-weight:900;margin-bottom:6px;text-align:center}
+.as{font-size:14px;color:var(--g6);margin-bottom:24px;text-align:center;line-height:1.5}
+.ai{width:100%;background:var(--g1);border:1px solid var(--g3c);border-radius:10px;padding:14px 16px;font-size:15px;font-family:'Inter',sans-serif;margin-bottom:12px;outline:none;transition:border .2s}
+.ai:focus{border-color:var(--b)}
+.ab{width:100%;background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;border:none;border-radius:12px;padding:14px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity .2s}
+.ab:hover{opacity:.9}
+.ab.gray{background:linear-gradient(135deg,#64748b,#475569)}
+.al{display:block;text-align:center;color:var(--b);font-size:14px;margin-top:16px;cursor:pointer;text-decoration:none}
+.ae{background:#fef2f2;border:1px solid #fca5a5;color:var(--r);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.aok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px;text-align:center}
+/* PENDING SCREEN */
+.pending{max-width:480px;margin:80px auto;text-align:center}
+.pend-icon{font-size:64px;margin-bottom:20px}
+.pend-title{font-size:24px;font-weight:900;margin-bottom:10px}
+.pend-sub{font-size:15px;color:var(--g6);line-height:1.6;margin-bottom:24px}
+.pend-phone{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;border-radius:14px;padding:20px;margin-bottom:16px}
+.pend-phone-label{font-size:12px;opacity:.8;margin-bottom:6px;text-transform:uppercase;font-weight:600}
+.pend-phone-num{font-size:28px;font-weight:900;letter-spacing:1px}
+.pend-phone-sub{font-size:13px;opacity:.8;margin-top:6px}
+/* NO CREDITS SCREEN */
+.nocr{max-width:480px;margin:80px auto;text-align:center}
+.nocr-icon{font-size:64px;margin-bottom:20px}
+.nocr-title{font-size:24px;font-weight:900;margin-bottom:10px;color:var(--r)}
+.nocr-sub{font-size:15px;color:var(--g6);line-height:1.6;margin-bottom:24px}
+.nocr-phone{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border-radius:14px;padding:24px;margin-bottom:16px}
+.nocr-label{font-size:12px;opacity:.8;margin-bottom:8px;text-transform:uppercase;font-weight:600}
+.nocr-num{font-size:32px;font-weight:900;letter-spacing:1px;text-decoration:none;color:#fff;display:block}
+.nocr-hint{font-size:13px;opacity:.8;margin-top:8px}
+.prices-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.price-card{background:#fff;border:2px solid var(--g3c);border-radius:14px;padding:18px;text-align:center;cursor:pointer;transition:all .2s}
+.price-card:hover,.price-card.sel{border-color:var(--b);background:var(--b3)}
+.price-spark{font-size:28px;font-weight:900;color:var(--b)}
+.price-name{font-size:13px;color:var(--g6);margin:4px 0}
+.price-amount{font-size:16px;font-weight:700;color:var(--g8)}
+.price-per{font-size:11px;color:var(--g5)}
+/* HOME */
+.hh{background:linear-gradient(135deg,var(--b),var(--b2));border-radius:24px;padding:44px 32px;color:#fff;margin-bottom:28px;text-align:center}
+.hl{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.7;text-transform:uppercase;margin-bottom:10px}
+.hn{font-size:46px;font-weight:900;margin-bottom:10px}
+.hsu{font-size:15px;opacity:.85;max-width:540px;margin:0 auto;line-height:1.6}
+.hm{margin-top:14px;font-size:12px;opacity:.65}
+.spark-info{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 20px;display:inline-block;margin-top:12px;font-size:14px;font-weight:700}
+.mc{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.card{background:#fff;border:2px solid var(--g3c);border-radius:20px;padding:26px 22px;cursor:pointer;transition:all .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.card.g:hover{border-color:var(--b)}.card.w:hover{border-color:var(--o)}.card.s:hover{border-color:var(--p)}.card.c:hover{border-color:#059669}
+.mi{font-size:46px;margin-bottom:12px;display:block;text-align:center}
+.mn{font-size:20px;font-weight:800;margin-bottom:6px;text-align:center}
+.md{font-size:13px;color:var(--g6);margin-bottom:16px;text-align:center}
+.mf{list-style:none;margin-bottom:18px}
+.mf li{font-size:12px;color:var(--g6);padding:3px 0}
+.mf li::before{content:"✓ ";color:var(--g);font-weight:700}
+.mb{border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;text-align:center}
+.card.g .mb{background:var(--b3);color:var(--b);border:1px solid var(--b4)}
+.card.w .mb{background:#fff7ed;color:var(--o);border:1px solid #fed7aa}
+.card.s .mb{background:#f5f3ff;color:var(--p);border:1px solid #ddd6fe}
+.card.c .mb{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.scard{background:#fff;border:1px solid var(--g3c);border-radius:14px;padding:18px 20px;text-align:center}
+.sn{font-size:24px;font-weight:900;color:var(--b)}.sl{font-size:12px;color:var(--g6);margin-top:4px}
+.hc{background:#fff;border:1px solid var(--g3c);border-radius:16px;padding:22px 24px;margin-bottom:28px}
+.hct{font-size:17px;font-weight:800;margin-bottom:14px}
+.hi2{display:flex;align-items:center;padding:12px 14px;border:1px solid var(--g3c);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.hi2:hover{border-color:var(--b);background:var(--b3)}
+.hic{font-size:22px;margin-right:12px}.hin{flex:1}
+.hina{font-size:14px;font-weight:700}.hinb{font-size:12px;color:var(--g5);margin-top:2px}.hid{font-size:12px;color:var(--g5)}
+/* ADMIN */
+.admin-panel{max-width:1000px;margin:0 auto}
+.admin-header{background:linear-gradient(135deg,#dc2626,#9f1239);border-radius:20px;padding:28px;color:#fff;margin-bottom:24px}
+.admin-title{font-size:28px;font-weight:900;margin-bottom:6px}
+.admin-sub{font-size:14px;opacity:.8}
+.admin-tabs{display:flex;gap:8px;margin-bottom:24px}
+.atab{padding:10px 20px;border-radius:10px;border:2px solid var(--g3c);background:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.atab.act{border-color:#dc2626;background:#fef2f2;color:#dc2626}
+.admin-table{background:#fff;border:1px solid var(--g3c);border-radius:16px;overflow:hidden}
+.tbl-hdr{display:grid;background:var(--g2c);padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--g6);letter-spacing:.5px;border-bottom:1px solid var(--g3c)}
+.tbl-row{display:grid;padding:14px 16px;border-bottom:1px solid var(--g3c);align-items:center;font-size:14px}
+.tbl-row:last-child{border-bottom:none}
+.tbl-row:hover{background:var(--g1)}
+.users-grid{grid-template-columns:2fr 2fr 1fr 1fr 1fr 1.5fr}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.pend{background:#fef3c7;color:#92400e}
+.badge.act{background:#ecfdf5;color:#065f46}
+.badge.block{background:#fef2f2;color:#991b1b}
+.inp-small{width:70px;border:1px solid var(--g3c);border-radius:6px;padding:6px 8px;font-size:13px;font-family:'Inter',sans-serif;text-align:center;outline:none}
+.inp-small:focus{border-color:var(--b)}
+.btn-xs{padding:6px 12px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-xs.green{background:#ecfdf5;color:#065f46}
+.btn-xs.red{background:#fef2f2;color:#991b1b}
+.btn-xs.blue{background:var(--b3);color:var(--b2)}
+.btn-xs.gold{background:#fef3c7;color:#92400e}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.astat{background:#fff;border:1px solid var(--g3c);border-radius:14px;padding:18px 20px}
+.astat-n{font-size:28px;font-weight:900;margin-bottom:4px}
+.astat-n.red{color:var(--r)}.astat-n.green{color:var(--g)}.astat-n.blue{color:var(--b)}.astat-n.gold{color:#92400e}
+.astat-l{font-size:12px;color:var(--g6)}
+/* FORM */
+.fp{max-width:900px;margin:0 auto}
+.bb{background:none;border:none;color:var(--b);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:20px;padding:0;font-family:'Inter',sans-serif}
+.fht{font-size:26px;font-weight:900;margin-bottom:4px}
+.fhs{font-size:14px;color:var(--g6);margin-bottom:24px}
+.tip{background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#713f12;display:flex;gap:10px}
+.fc{background:#fff;border:1px solid var(--g3c);border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.fct{font-size:15px;font-weight:800;margin-bottom:14px}
+.dz{border:2px dashed var(--g3c);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all .2s}
+.dz:hover{border-color:var(--b);background:var(--b3)}
+.dz.act{border-color:var(--g);background:var(--g2)}
+.dzi{font-size:36px;margin-bottom:8px}
+.dzt{font-size:14px;font-weight:700;color:var(--g7);margin-bottom:4px}
+.dzs{font-size:12px;color:var(--g5)}
+.dzf{font-size:14px;font-weight:700}.dzh{font-size:12px;color:var(--g5)}
+.od{text-align:center;color:var(--g5);font-size:12px;margin:16px 0;position:relative}
+.od::before,.od::after{content:"";position:absolute;top:50%;width:calc(50% - 30px);height:1px;background:var(--g3c)}
+.od::before{left:0}.od::after{right:0}
+textarea{width:100%;background:var(--g1);border:1px solid var(--g3c);border-radius:10px;padding:14px;font-size:14px;font-family:'Inter',sans-serif;line-height:1.7;resize:vertical;min-height:130px;outline:none;transition:border .2s}
+textarea:focus{border-color:var(--b)}
+.pg{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pb label{display:block;font-size:11px;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.pb input{width:100%;background:#fff;border:1px solid var(--g3c);border-radius:8px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;outline:none;transition:border .2s}
+.pb input:focus{border-color:var(--b)}
+.cp{background:var(--b3);border:1px solid var(--b4);border-radius:10px;padding:12px 16px;margin-top:14px;display:flex;gap:20px;flex-wrap:wrap}
+.cpl{font-size:12px;font-weight:700;color:var(--b2)}.cpi{font-size:14px;color:var(--g7)}
+.eb{background:#fef2f2;border:1px solid #fca5a5;color:var(--r);border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.ba{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;border:none;border-radius:12px;padding:15px 28px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.ba:disabled{opacity:.7;cursor:not-allowed}
+.bsm{background:#fff;border:1px solid var(--g3c);border-radius:10px;padding:10px 20px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.sp{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* RESULT */
+.rp{max-width:1100px;margin:0 auto}
+.rh{background:linear-gradient(135deg,var(--b),var(--b2));border-radius:20px;padding:24px 28px;color:#fff;margin-bottom:24px}
+.rlb{display:inline-block;background:rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;margin-bottom:10px}
+.rpt{font-size:24px;font-weight:900;margin-bottom:8px;line-height:1.3}
+.rpd{font-size:14px;opacity:.85;line-height:1.6}
+.sec{background:#fff;border:1px solid var(--g3c);border-radius:18px;padding:28px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sn2{width:32px;height:32px;border-radius:10px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0}
+.sn2.bl{background:var(--b)}.sn2.gr{background:var(--g)}.sn2.or{background:var(--o)}.sn2.pu{background:var(--p)}.sn2.re{background:var(--r)}
+.st{font-size:20px;font-weight:800}.ss{font-size:13px;color:var(--g5);margin-bottom:18px;padding-left:44px}
+table.tt{width:100%;border-collapse:collapse;border:1px solid var(--g3c);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.tt th{background:var(--g2c);color:var(--g6);font-size:11px;font-weight:700;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--g3c)}
+.tt td{padding:10px 14px;font-size:13px;color:var(--g7);border-bottom:1px solid var(--g3c)}
+.tt tr:nth-child(even){background:var(--g1)}
+.tv{font-weight:700;color:var(--g8)}
+.br{display:flex;gap:8px;flex-wrap:wrap}
+.btag{background:var(--g2c);border:1px solid var(--g3c);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--g7)}
+.btag.rec{background:var(--g2);border-color:var(--g3);color:var(--g);font-weight:700}
+.pc{background:#fff;border:2px solid var(--g3c);border-radius:16px;margin-bottom:20px;overflow:hidden;position:relative}
+.pc.ch{border-color:var(--p)}.pc.be{border-color:var(--g)}
+.bla{position:absolute;top:0;right:0;background:var(--g);color:#fff;font-size:11px;font-weight:800;padding:4px 12px;border-bottom-left-radius:10px}
+.pn{padding:16px 18px 4px;font-size:16px;font-weight:800;color:var(--g8);line-height:1.4}
+.pm{padding:0 18px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.st2{background:var(--g);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:5px}
+.st2.bl{background:var(--b)}.st2.pu{background:var(--p)}.st2.or{background:var(--o)}.st2.me{background:#d97706}.st2.cn{background:var(--p)}.st2.gr2{background:var(--g6)}
+.se{font-size:12px;color:var(--g5)}.rf{font-size:11px;background:#fce7f3;color:#9d174d;border-radius:4px;padding:2px 7px;font-weight:600}
+.phb{display:block;background:linear-gradient(135deg,#4285f4,#34a853);color:#fff;padding:14px 16px;border-radius:10px;margin:12px 18px;text-decoration:none;text-align:center;font-weight:700;font-size:14px}
+.pir{padding:0 18px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pp{font-size:22px;font-weight:900;color:var(--b)}.pp.gr{color:var(--g)}
+.pmt{padding:0 18px 8px;font-size:13px;font-weight:600;color:var(--g)}
+.plr{padding:10px 18px 16px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--g3c);background:var(--g1)}
+.plb{background:var(--b3);color:var(--b2);font-size:13px;font-weight:700;padding:8px 16px;border-radius:8px;text-decoration:none;border:1px solid var(--b4)}
+.plb.ch{background:#f5f3ff;color:var(--p);border-color:#ddd6fe}
+.phb2{background:var(--g2);color:var(--g);font-size:13px;font-weight:700;padding:8px 16px;border-radius:8px;text-decoration:none;border:1px solid var(--g3)}
+.vb{border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.vb.y{background:var(--g2);border:2px solid var(--g3)}.vb.n{background:#fef2f2;border:2px solid #fca5a5}
+.vi{font-size:38px}.vtt{font-size:18px;font-weight:900;margin-bottom:4px}
+.vb.y .vtt{color:var(--g)}.vb.n .vtt{color:var(--r)}
+.vd{font-size:14px;color:var(--g7);line-height:1.5}
+.vc{background:rgba(255,255,255,.85);border-radius:10px;padding:10px 16px;text-align:center}
+.vcl{font-size:11px;color:var(--g5);margin-bottom:2px;text-transform:uppercase;font-weight:600}
+.vcv{font-size:17px;font-weight:900}
+.vb.y .vcv{color:var(--g)}.vb.n .vcv{color:var(--r)}
+.wb{background:linear-gradient(135deg,var(--b),var(--b2));border-radius:14px;padding:18px 22px;color:#fff;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:20px}
+.wi{padding:0 12px}.wi:not(:first-child){border-left:1px solid rgba(255,255,255,.2)}
+.wl{font-size:11px;opacity:.75;font-weight:600;text-transform:uppercase;margin-bottom:4px}
+.wv{font-size:22px;font-weight:900}
+.cb{background:#fff;border:1px solid var(--g3c);border-radius:12px;overflow:hidden}
+.cbt{background:var(--g2c);padding:12px 16px;font-size:13px;font-weight:700;color:var(--g7);text-transform:uppercase}
+.cr{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--g3c);font-size:14px}
+.cr:last-child{border-bottom:none}
+.cr.bo{background:var(--b3)}.cr.pr{background:var(--g2)}
+.crl{color:var(--g6)}.crv{font-weight:500;color:var(--g8)}
+.crv.bl{color:var(--b);font-weight:700}.crv.gr{color:var(--g);font-weight:700;font-size:16px}
+.ri{display:flex;gap:12px;align-items:flex-start;background:var(--g1);border:1px solid var(--g3c);border-radius:10px;padding:11px 14px;margin-bottom:8px}
+.rn{width:26px;height:26px;border-radius:8px;background:var(--b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.rt{font-size:14px;color:var(--g7);line-height:1.5}
+.rsk{padding:9px 0;border-bottom:1px solid var(--g3c);font-size:14px;color:var(--g6);display:flex;gap:8px}
+.rsk:last-child{border-bottom:none}
+@media(max-width:768px){.mc,.sc,.admin-stats{grid-template-columns:1fr}.pg{grid-template-columns:repeat(2,1fr)}.prices-grid{grid-template-columns:1fr}}
+</style>
+
+<!-- Firebase SDK (compat — простая версия для browser) -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+// Firebase конфиг
+var firebaseConfig = {
+  apiKey: "AIzaSyA0huw-1EdwOKbSKhUfV1f8FilBccb5plo",
+  authDomain: "tender-ai-dd24b.firebaseapp.com",
+  projectId: "tender-ai-dd24b",
+  storageBucket: "tender-ai-dd24b.firebasestorage.app",
+  messagingSenderId: "277088343708",
+  appId: "1:277088343708:web:6c46c391c8c2f267c2ff59",
+  measurementId: "G-C7EBL65T4N"
+};
+firebase.initializeApp(firebaseConfig);
+var fbAuth = firebase.auth();
+var fbDB = firebase.firestore();
+console.log("UMMA Firebase подключён ✓");
+</script>
+</head>
+<body>
+<div id="hdr">
+  <div class="hi">
+    <div class="logo" onclick="if(window.showHome)showHome()">
+      <div class="li">U</div>
+      <span class="lt">UMMA <span class="la">AI</span></span>
+    </div>
+    <div class="ht">Анализ госзакупок Казахстана</div>
+    <div class="hr">
+      <span class="hb">🇰🇿 РК + 🇷🇺 РФ</span>
+      <span class="hb bl">🇨🇳 Китай</span>
+      <div id="cr-display"></div>
+      <div id="ui"></div>
+    </div>
+  </div>
+</div>
+<div id="app"></div>
+
+<script>
+// ===================== НАСТРОЙКИ =====================
+// Backend-сервер прячет ключи Claude и госзакупок. Сайт обращается к нему, а не к Claude напрямую.
+var BACKEND_URL = "https://umma-backend.onrender.com";
+var ADMIN_PHONE = "+7 777 586-40-46"; // Связь / WhatsApp / звонок
+var PAY_PHONE = "8 707 473 19 23"; // Номер для перевода оплаты
+var ADMIN_PASSWORD = "admin123"; // Пароль админа
+var ADMIN_EMAIL = "admin@umma.kz"; // Email админа
+var COST_PER_ANALYSIS = 2; // Поиск = 2 искры
+var COST_SEARCH = 2; // Поиск = 2 искры
+var COST_CALC = 1; // Расчёт = 1 искра
+var COST_FUTURE = 0; // Бесплатно
+var CNY_TO_KZT = 455; // Курс юаня к тенге (меняйте при необходимости)
+
+// ===================== БАЗА ДАННЫХ (localStorage) =====================
+var DB = {
+  getUsers: function(){ return JSON.parse(localStorage.getItem("u_users")||"{}"); },
+  saveUsers: function(u){ localStorage.setItem("u_users",JSON.stringify(u)); },
+  getUser: function(email){ return this.getUsers()[email]||null; },
+  saveUser: function(email,data){ var u=this.getUsers(); u[email]=data; this.saveUsers(u); },
+
+  getCurrentUser: function(){
+    try{ var u=localStorage.getItem("u_cur"); return u?JSON.parse(u):null; }catch(e){return null;}
+  },
+  setCurrentUser: function(u){ localStorage.setItem("u_cur",JSON.stringify(u)); },
+  clearCurrentUser: function(){ localStorage.removeItem("u_cur"); },
+
+  getHistory: function(email){
+    return JSON.parse(localStorage.getItem("u_h_"+email)||"[]");
+  },
+  addHistory: function(email,item){
+    var h=this.getHistory(email);
+    h.unshift(item); if(h.length>30) h=h.slice(0,30);
+    localStorage.setItem("u_h_"+email,JSON.stringify(h));
+  }
+};
+
+// ===================== FIREBASE БАЗА ДАННЫХ (мозг) =====================
+// Параллельная работа с Firestore: юзеры, искры, история, аналитика.
+// localStorage остаётся как кэш для скорости. Firestore — главный источник истины.
+var DBFire = {
+  // ----- ЮЗЕРЫ -----
+  // Регистрация в Firebase Auth + создание профиля в Firestore
+  registerUser: async function(email, password, profile){
+    try{
+      var cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+      var uid = cred.user.uid;
+      var data = Object.assign({
+        email: email,
+        uid: uid,
+        role: "user",
+        status: "pending",            // ждёт одобрения админа (как в localStorage логике)
+        credits: 0,                    // 0 искр пока не одобрен; после одобрения админ даёт
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, profile||{});
+      await fbDB.collection("users").doc(uid).set(data);
+      return {ok:true, uid:uid, data:data};
+    }catch(e){
+      console.error("registerUser:", e);
+      return {ok:false, error:e.message, code:e.code};
+    }
+  },
+  // Вход
+  loginUser: async function(email, password){
+    try{
+      var cred = await fbAuth.signInWithEmailAndPassword(email, password);
+      var uid = cred.user.uid;
+      var doc = await fbDB.collection("users").doc(uid).get();
+      if(!doc.exists) return {ok:false, error:"Профиль не найден"};
+      return {ok:true, uid:uid, data:doc.data()};
+    }catch(e){
+      console.error("loginUser:", e);
+      return {ok:false, error:e.message, code:e.code};
+    }
+  },
+  // Выход
+  logoutUser: async function(){
+    try{ await fbAuth.signOut(); return {ok:true}; }
+    catch(e){ return {ok:false, error:e.message}; }
+  },
+  // Получить данные текущего юзера
+  getCurrentUserData: async function(){
+    var u = fbAuth.currentUser;
+    if(!u) return null;
+    try{
+      var doc = await fbDB.collection("users").doc(u.uid).get();
+      return doc.exists ? doc.data() : null;
+    }catch(e){ console.error("getCurrentUserData:", e); return null; }
+  },
+  // Изменить искры (атомарно — нельзя накрутить через F12!)
+  updateCredits: async function(uid, delta){
+    try{
+      await fbDB.collection("users").doc(uid).update({
+        credits: firebase.firestore.FieldValue.increment(delta)
+      });
+      return {ok:true};
+    }catch(e){ return {ok:false, error:e.message}; }
+  },
+  // Получить искры (свежие из БД)
+  getCredits: async function(uid){
+    try{
+      var doc = await fbDB.collection("users").doc(uid).get();
+      return doc.exists ? (doc.data().credits||0) : 0;
+    }catch(e){ return 0; }
+  },
+
+  // ----- АДМИН ФУНКЦИИ -----
+  // Получить всех юзеров (для админки)
+  getAllUsers: async function(){
+    try{
+      var snap = await fbDB.collection("users").orderBy("createdAt","desc").get();
+      var arr = []; snap.forEach(function(d){ arr.push(Object.assign({_id:d.id}, d.data())); });
+      return arr;
+    }catch(e){ console.error("getAllUsers:", e); return []; }
+  },
+  // Одобрить юзера (status pending → active) + дать стартовые искры
+  approveUser: async function(uid, startCredits){
+    try{
+      await fbDB.collection("users").doc(uid).update({
+        status: "active",
+        credits: startCredits || 5,
+        approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      return {ok:true};
+    }catch(e){ return {ok:false, error:e.message}; }
+  },
+  // Заблокировать юзера
+  blockUser: async function(uid){
+    try{
+      await fbDB.collection("users").doc(uid).update({status:"blocked"});
+      return {ok:true};
+    }catch(e){ return {ok:false, error:e.message}; }
+  },
+  // Разблокировать
+  unblockUser: async function(uid){
+    try{
+      await fbDB.collection("users").doc(uid).update({status:"active"});
+      return {ok:true};
+    }catch(e){ return {ok:false, error:e.message}; }
+  },
+  // Установить искры (админ)
+  setCredits: async function(uid, amount){
+    try{
+      await fbDB.collection("users").doc(uid).update({credits: parseInt(amount)||0});
+      return {ok:true};
+    }catch(e){ return {ok:false, error:e.message}; }
+  },
+
+  // ----- ИСТОРИЯ -----
+  addHistory: async function(uid, item){
+    try{
+      await fbDB.collection("users").doc(uid).collection("history").add(Object.assign({
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, item));
+      return {ok:true};
+    }catch(e){ return {ok:false, error:e.message}; }
+  },
+  getHistory: async function(uid, limit){
+    try{
+      var snap = await fbDB.collection("users").doc(uid).collection("history")
+        .orderBy("createdAt","desc").limit(limit||30).get();
+      var arr=[]; snap.forEach(function(d){ arr.push(Object.assign({id:d.id}, d.data())); });
+      return arr;
+    }catch(e){ return []; }
+  },
+
+  // ----- МОЗГ: сохранение расчётов и побед для будущего обучения -----
+  saveTender: async function(data){
+    // Сохраняем каждый расчёт в коллекцию tenders (мозг)
+    // data: {category, characteristics, budget, qty, competitors, winnerPrice, winnerName, dropPercent, customerName, region, lotNumber, date, source}
+    try{
+      var doc = Object.assign({
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, data);
+      await fbDB.collection("tenders").add(doc);
+      return {ok:true};
+    }catch(e){ console.error("saveTender:", e); return {ok:false, error:e.message}; }
+  },
+  // Поиск похожих тендеров в мозге (по категории + характеристикам)
+  findSimilarTenders: async function(category, characteristics, limit){
+    try{
+      var q = fbDB.collection("tenders").where("category","==",category).limit(limit||50);
+      var snap = await q.get();
+      var arr = []; snap.forEach(function(d){ arr.push(Object.assign({id:d.id}, d.data())); });
+      // фильтр по характеристикам делаем на клиенте
+      if(characteristics && characteristics.length){
+        arr = arr.filter(function(t){
+          if(!t.characteristics || !t.characteristics.length) return false;
+          var hits = 0;
+          characteristics.forEach(function(c){ if(t.characteristics.indexOf(c) >= 0) hits++; });
+          return hits >= 2;
+        });
+      }
+      return arr;
+    }catch(e){ console.error("findSimilarTenders:", e); return []; }
+  },
+  // Статистика по категории из мозга
+  getCategoryStats: async function(category){
+    try{
+      var doc = await fbDB.collection("category_stats").doc(category).get();
+      return doc.exists ? doc.data() : null;
+    }catch(e){ return null; }
+  }
+};
+
+console.log("UMMA DBFire готов ✓");
+
+// Создаём аккаунт админа если нет
+(function(){
+  var users=DB.getUsers();
+  if(!users[ADMIN_EMAIL]){
+    users[ADMIN_EMAIL]={
+      name:"Администратор", pw:ADMIN_PASSWORD,
+      role:"admin", status:"active", credits:9999,
+      phone:ADMIN_PHONE, createdAt:Date.now()
+    };
+    DB.saveUsers(users);
+  }
+})();
+
+// ===================== HELPERS =====================
+function mk(tag,attrs,ch){
+  var e=document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==="class") e.className=attrs[k];
+    else if(k==="style") for(var s in attrs[k]) e.style[s]=attrs[k][s];
+    else if(k.indexOf("on")===0) e.addEventListener(k.slice(2).toLowerCase(),attrs[k]);
+    else e.setAttribute(k,attrs[k]);
+  }
+  if(ch){
+    if(!Array.isArray(ch)) ch=[ch];
+    ch.forEach(function(c){ if(c==null) return; e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  }
+  return e;
+}
+function dv(cls,ch){
+  var e=document.createElement("div"); if(cls) e.className=cls;
+  if(ch){ if(!Array.isArray(ch)) ch=[ch]; ch.forEach(function(c){ if(c==null) return; e.appendChild(typeof c==="string"?document.createTextNode(c):c); }); }
+  return e;
+}
+function fmt(n){ return n?Math.round(n).toLocaleString("ru-RU"):"0"; }
+function gimg(q){ return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q); }
+
+// Признаки ПОИСКОВОЙ ссылки (выдача). Для РК-товаров такие отклоняем (нужен конкретный товар).
+var SEARCH_MARKERS = ["/search","/catalog?","/list/","q-","?text=","?q=","?search","?keywords","keyword=","offerlist","selloffer","s.1688.com","s.taobao.com","google.com/search","yandex.","2gis."];
+
+// Китайские площадки — для них ссылка на ВЫДАЧУ по точному запросу товара считается ОК
+// (это список продавцов именно этого товара — то, что нужно для оптовой закупки).
+var CHINA_SITES = ["1688.com","alibaba.com","taobao.com","tmall.com","temu.com","aliexpress","made-in-china.com","dhgate.com","globalsources.com"];
+
+function isChinaUrl(u){
+  try{ var h=new URL(u).hostname.toLowerCase(); return CHINA_SITES.some(function(d){ return h.indexOf(d)>=0; }); }catch(e){ return false; }
+}
+
+// Прямая ссылка 1688: товар (detail.1688.com/offer/) ИЛИ магазин продавца (shopXXX.1688.com),
+// но НЕ голый поиск (s.1688.com / offer_search). По твоей логике.
+function is1688Direct(u){
+  if(typeof u!=="string") return false;
+  if(u.indexOf("detail.1688.com/offer/")>=0) return true; // конкретный товар
+  if(u.indexOf(".1688.com")>=0 && u.indexOf("s.1688.com")<0 && u.indexOf("offer_search")<0 && u.indexOf("offerlist")<0) return true; // магазин продавца
+  return false;
+}
+
+// Ссылка подтверждена, если это реальный http-URL и (для РК) не поисковая выдача.
+function isValidUrl(u){
+  if(typeof u!=="string" || u.indexOf("http")!==0 || u.length<15) return false;
+  try{
+    var url=new URL(u);
+    // Китайские сайты: принимаем И прямой товар, И выдачу по запросу (список продавцов товара)
+    if(isChinaUrl(u)){
+      // отклоняем только совсем пустую выдачу без запроса
+      var qs=(url.search||"").toLowerCase();
+      var hasQuery = qs.length>3 || url.pathname.length>3;
+      return hasQuery;
+    }
+    // РК/РФ сайты: нужен конкретный товар, не поиск
+    var full=(url.hostname+url.pathname+url.search).toLowerCase();
+    for(var i=0;i<SEARCH_MARKERS.length;i++){ if(full.indexOf(SEARCH_MARKERS[i])>=0) return false; }
+    return true;
+  }catch(e){ return false; }
+}
+
+// Возвращает ссылку на товар/поставщика/выдачу-товара, или null.
+// Возвращает прямую ссылку на КОНКРЕТНЫЙ товар/страницу продавца.
+// Возвращает прямую ссылку на товар/продавца. Принимаем любую валидную ссылку от Claude (она из Google web_search).
+function directUrl(p){
+  if(!p) return null;
+  if(isValidUrl(p.productUrl)) return {url:p.productUrl, type:"product"};
+  if(isValidUrl(p.sellerUrl)) return {url:p.sellerUrl, type:"seller"};
+  if(isValidUrl(p.url)) return {url:p.url, type:"product"};
+  return null;
+}
+
+// seller — имя продавца/поставщика, добавляется в поиск чтобы сузить до конкретного продавца
+function shopUrl(src,kw,seller,kwCn){
+  var s=(src||"").toLowerCase();
+  var term=(kw||"")+(seller?" "+seller:"");
+  var q=encodeURIComponent(term);
+  var qkw=encodeURIComponent(kw||"");
+  var qcn=encodeURIComponent(kwCn||kw||""); // китайский запрос (для 1688/taobao лучше работает)
+  if(s.indexOf("kaspi")>=0){
+    // Kaspi: ищем по точным словам товара (имя продавца сбивает выдачу, не добавляем)
+    return "https://kaspi.kz/shop/search/?text="+qkw;
+  }
+  if(s.indexOf("satu")>=0) return "https://satu.kz/search?search_term="+q;
+  if(s.indexOf("2gis")>=0) return "https://www.google.com/search?q="+q;
+  if(s.indexOf("olx")>=0) return "https://www.olx.kz/list/q-"+q+"/";
+  if(s.indexOf("mechta")>=0) return "https://www.mechta.kz/search/?q="+qkw;
+  if(s.indexOf("technodom")>=0) return "https://www.technodom.kz/catalog?q="+qkw;
+  if(s.indexOf("wildberries")>=0) return "https://www.wildberries.ru/catalog/0/search.aspx?search="+qkw;
+  if(s.indexOf("ozon")>=0) return "https://www.ozon.ru/search/?text="+qkw;
+  // Китай: ссылка на выдачу по запросу = список продавцов ИМЕННО этого товара (нужно для опта)
+  // Для 1688 используем китайский запрос если есть (kwCn), т.к. английский на 1688 почти не ищет
+  if(s.indexOf("1688")>=0){
+    // 1688 — китайский сайт, ищет по китайским словам. Используем kwCn если есть.
+    return "https://www.1688.com/page/offerlist.htm?keywords="+qcn;
+  }
+  if(s.indexOf("alibaba")>=0) return "https://www.alibaba.com/trade/search?SearchText="+qkw;
+  if(s.indexOf("taobao")>=0) return "https://s.taobao.com/search?q="+qcn;
+  if(s.indexOf("temu")>=0) return "https://www.temu.com/search_result.html?search_key="+qkw;
+  if(s.indexOf("made-in-china")>=0||s.indexOf("madeinchina")>=0){
+    // рабочий формат: слова через подчёркивание, с заглавных
+    var w=(kw||"").trim().split(/\s+/).map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);}).join("_");
+    return "https://www.made-in-china.com/products-search/hot-china-products/"+encodeURIComponent(w)+".html";
+  }
+  if(s.indexOf("dhgate")>=0) return "https://www.dhgate.com/w/"+encodeURIComponent((kw||"").trim().replace(/\s+/g,"-"))+"/";
+  if(s.indexOf("globalsources")>=0||s.indexOf("global sources")>=0) return "https://www.globalsources.com/searchList/products?keyWord="+qkw;
+  // По умолчанию — Google-поиск товара у продавца (добавляем "купить" + продавца, чтобы выходили магазины/поставщики, а не статьи)
+  // По умолчанию — Google-поиск
+  return "https://www.google.com/search?q="+q;
+}
+
+// ===================== CREDITS DISPLAY =====================
+function renderCrDisplay(){
+  var box=document.getElementById("cr-display"); if(!box) return;
+  box.innerHTML="";
+  var cur=DB.getCurrentUser(); if(!cur||cur.role==="admin") return;
+  var u=DB.getUser(cur.email); if(!u) return;
+  var cr=u.credits||0;
+  var cls="crbadge"+(cr===0?" zero":cr<=3?" low":"");
+  var badge=dv(cls,"⚡ "+cr+" искр"+(cr===1?"а":cr<5?"ы":""));
+  badge.title="Нажмите чтобы купить искры";
+  badge.onclick=function(){ showBuyCredits(); };
+  box.appendChild(badge);
+}
+
+// ===================== USER MENU =====================
+function renderUI(){
+  var box=document.getElementById("ui"); if(!box) return;
+  box.innerHTML="";
+  var om=document.querySelector(".um"); if(om) om.remove();
+  var cur=DB.getCurrentUser(); if(!cur) return;
+  var isAdmin=cur.role==="admin";
+
+  var av=dv("av"+(isAdmin?" admin":""),cur.name?cur.name.charAt(0).toUpperCase():"?");
+  av.onclick=function(e){ e.stopPropagation(); var m=document.querySelector(".um"); if(m) m.classList.toggle("show"); };
+  box.appendChild(av);
+
+  var menu=dv("um");
+  var i1=dv("umi","👤 "+cur.name); i1.style.fontWeight="700"; i1.style.color="#0f172a"; menu.appendChild(i1);
+  var i2=dv("umi",cur.email); i2.style.fontSize="12px"; i2.style.color="#64748b"; menu.appendChild(i2);
+  if(!isAdmin){
+    var u=DB.getUser(cur.email);
+    var i3=dv("umi","⚡ Искры: "+(u?u.credits:0)); i3.style.color="#92400e"; i3.style.fontWeight="600"; menu.appendChild(i3);
+  }
+  menu.appendChild(dv("sep"));
+  if(isAdmin){
+    var ia=dv("umi","🔧 Панель админа"); ia.onclick=function(){ menu.classList.remove("show"); showAdmin(); }; menu.appendChild(ia);
+  } else {
+    var ih=dv("umi","🏠 Главная"); ih.onclick=function(){ menu.classList.remove("show"); showHome(); }; menu.appendChild(ih);
+    var ib=dv("umi gold","⚡ Купить искры"); ib.onclick=function(){ menu.classList.remove("show"); showBuyCredits(); }; menu.appendChild(ib);
+  }
+  var il=dv("umi red","🚪 Выйти"); il.onclick=function(){ DB.clearCurrentUser(); menu.classList.remove("show"); renderUI(); renderCrDisplay(); showLogin(); }; menu.appendChild(il);
+  document.body.appendChild(menu);
+}
+document.addEventListener("click",function(){ var m=document.querySelector(".um"); if(m) m.classList.remove("show"); });
+
+// ===================== AUTH =====================
+var aState={screen:"login",err:"",email:"",name:"",phone:"",pw:""};
+function showLogin(){ aState.screen="login"; aState.err=""; renderAuth(); }
+function showRegister(){ aState.screen="register"; aState.err=""; renderAuth(); }
+
+function renderAuth(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  var wrap=dv("aw"); var isL=aState.screen==="login";
+
+  // ============ РЕГИСТРАЦИЯ — закрыта, только обращение к админу ============
+  if(!isL){
+    wrap.appendChild(dv("at","Регистрация"));
+    var info = dv(null);
+    info.style.cssText="background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:20px;margin:16px 0;text-align:center;";
+    info.appendChild(mk("div",{style:{fontSize:"36px",marginBottom:"10px"}},"📞"));
+    info.appendChild(mk("div",{style:{fontSize:"16px",fontWeight:"700",color:"#92400e",marginBottom:"10px"}},"Для получения доступа свяжитесь с админом"));
+    info.appendChild(mk("div",{style:{fontSize:"14px",color:"#78350f",marginBottom:"14px",lineHeight:"1.5"}},"После оплаты вам выдадут логин и пароль для входа в систему."));
+
+    var waBtn = mk("a",{
+      href:"https://wa.me/"+ADMIN_PHONE.replace(/[^0-9]/g,"")+"?text="+encodeURIComponent("Здравствуйте! Хочу получить доступ к UMMA AI"),
+      target:"_blank",
+      style:{display:"inline-block",background:"#25D366",color:"#fff",padding:"12px 24px",borderRadius:"10px",textDecoration:"none",fontWeight:"700",fontSize:"15px"}
+    },"💬 Написать в WhatsApp");
+    info.appendChild(waBtn);
+
+    info.appendChild(mk("div",{style:{fontSize:"13px",color:"#92400e",marginTop:"12px"}},"или позвонить: "+ADMIN_PHONE));
+    wrap.appendChild(info);
+
+    var lnk=dv("al","← Уже есть аккаунт? Войти");
+    lnk.onclick=function(){ aState.err=""; showLogin(); };
+    wrap.appendChild(lnk);
+    app.appendChild(wrap);
+    return;
+  }
+
+  // ============ ВХОД ============
+  wrap.appendChild(dv("at","Вход в UMMA AI"));
+  wrap.appendChild(dv("as","Введите email и пароль для входа"));
+  if(aState.err) wrap.appendChild(dv("ae","⚠ "+aState.err));
+
+  var ei=mk("input",{class:"ai",type:"email",placeholder:"Email"}); ei.value=aState.email;
+  ei.oninput=function(){ aState.email=ei.value; }; wrap.appendChild(ei);
+  var pwi=mk("input",{class:"ai",type:"password",placeholder:"Пароль"}); pwi.value=aState.pw;
+  pwi.oninput=function(){ aState.pw=pwi.value; };
+  pwi.onkeydown=function(e){ if(e.key==="Enter") sub(); };
+  wrap.appendChild(pwi);
+
+  async function sub(){
+    var email=aState.email.trim().toLowerCase();
+    if(!email||!aState.pw){ aState.err="Заполните все поля"; renderAuth(); return; }
+    if(!/\S+@\S+\.\S+/.test(email)){ aState.err="Неверный email"; renderAuth(); return; }
+    aState.err="Подключаюсь..."; renderAuth();
+
+    // Сначала пробуем Firebase (новые юзеры созданы там)
+    try{
+      var res = await DBFire.loginUser(email, aState.pw);
+      if(res.ok){
+        var u = res.data;
+        if(u.status==="blocked"){ aState.err="Ваш аккаунт заблокирован. Позвоните: "+ADMIN_PHONE; renderAuth(); return; }
+        if(u.status==="pending"){ aState.err="Аккаунт ожидает активации админом. WhatsApp: "+ADMIN_PHONE; renderAuth(); return; }
+        var current = {email:email, name:u.name||email, role:u.role||"user", uid:res.uid, credits:u.credits||0};
+        DB.setCurrentUser(current);
+        DB.saveUser(email, {name:u.name||email, phone:u.phone||"", pw:"firebase", role:u.role||"user", status:u.status||"active", credits:u.credits||0, uid:res.uid, createdAt:u.createdAt||Date.now()});
+        aState.email=""; aState.pw=""; aState.err="";
+        renderUI(); renderCrDisplay();
+        if(u.role==="admin") showAdmin(); else showHome();
+        return;
+      }
+    }catch(e){ /* Firebase не сработал — пробуем localStorage */ }
+
+    // Запасной вариант: вход через localStorage (старые юзеры + админ)
+    var u=DB.getUser(email);
+    if(!u){ aState.err="Пользователь не найден. Свяжитесь с админом: WhatsApp "+ADMIN_PHONE; renderAuth(); return; }
+    if(u.pw!==aState.pw && u.pw!=="firebase"){ aState.err="Неверный пароль"; renderAuth(); return; }
+    if(!u.status) u.status="active";
+    if(u.status==="blocked"){ aState.err="Ваш аккаунт заблокирован. Позвоните: "+ADMIN_PHONE; renderAuth(); return; }
+    if(u.status==="pending"){ aState.err="Аккаунт ожидает одобрения админа. WhatsApp: "+ADMIN_PHONE; renderAuth(); return; }
+    DB.setCurrentUser({email:email,name:u.name,role:u.role||"user"});
+    aState.email=""; aState.pw=""; aState.err="";
+    renderUI(); renderCrDisplay();
+    if(u.role==="admin") showAdmin(); else showHome();
+  }
+
+  var btn=mk("button",{class:"ab"},isL?"Войти":"Зарегистрироваться"); btn.onclick=sub; wrap.appendChild(btn);
+  var lnk=dv("al",isL?"Нет аккаунта? Зарегистрируйтесь":"Уже есть аккаунт? Войти");
+  lnk.onclick=function(){ aState.err=""; isL?showRegister():showLogin(); };
+  wrap.appendChild(lnk); app.appendChild(wrap);
+}
+
+// ===================== PENDING SCREEN =====================
+function showPending(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  var cur=DB.getCurrentUser(); if(!cur) return;
+  var wrap=dv("pending");
+
+  wrap.appendChild(dv("pend-icon","🎉"));
+  wrap.appendChild(dv("pend-title","Вы зарегистрированы!"));
+  wrap.appendChild(dv("pend-sub","Для получения доступа напишите нам в WhatsApp. Мы одобрим ваш аккаунт и выдадим искры для анализа тендеров."));
+
+  // Шаги
+  var steps=dv(null);
+  steps.style.cssText="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:16px;text-align:left;";
+  [
+    ["1️⃣","Напишите нам в WhatsApp","Нажмите кнопку ниже"],
+    ["2️⃣","Мы одобрим ваш аккаунт","В течение нескольких минут"],
+    ["3️⃣","Начните анализировать тендеры","Искры уже будут на балансе"]
+  ].forEach(function(s){
+    var row=dv(null);
+    row.style.cssText="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;";
+    var icon=dv(null,s[0]); icon.style.cssText="font-size:22px;flex-shrink:0;";
+    var txt=dv(null);
+    var t1=dv(null,s[1]); t1.style.cssText="font-size:14px;font-weight:700;color:#0f172a;";
+    var t2=dv(null,s[2]); t2.style.cssText="font-size:12px;color:#94a3b8;margin-top:2px;";
+    txt.appendChild(t1); txt.appendChild(t2);
+    row.appendChild(icon); row.appendChild(txt);
+    steps.appendChild(row);
+  });
+  wrap.appendChild(steps);
+
+  // WhatsApp кнопка
+  var waText="Привет! Я зарегистрировался на UMMA AI и хочу получить доступ.\nМой email: "+cur.email+"\nМоё имя: "+cur.name;
+  var waBtn=mk("a",{
+    href:"https://wa.me/87775864046?text="+encodeURIComponent(waText),
+    target:"_blank",
+    style:{display:"block",background:"linear-gradient(135deg,#25D366,#128C7E)",color:"#fff",borderRadius:"14px",padding:"18px",fontSize:"18px",fontWeight:"900",textDecoration:"none",textAlign:"center",marginBottom:"12px",letterSpacing:"0.5px"}
+  },"💬 Написать в WhatsApp");
+  wrap.appendChild(waBtn);
+
+  var hint=dv(null,"Ваш email будет отправлен автоматически");
+  hint.style.cssText="font-size:12px;color:#94a3b8;text-align:center;margin-bottom:16px;";
+  wrap.appendChild(hint);
+
+  // Проверить статус
+  var btn=mk("button",{class:"ab gr",style:{marginTop:"8px"}},"🔄 Уже одобрили? Проверить");
+  btn.onclick=function(){
+    var cur2=DB.getCurrentUser(); if(!cur2) return;
+    var u=DB.getUser(cur2.email);
+    if(u&&u.status==="active"){ renderUI(); renderCrDisplay(); showHome(); }
+    else{
+      var msg=dv(null,"⏳ Ещё не одобрено. Напишите в WhatsApp если долго ждёте.");
+      msg.style.cssText="background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:12px;font-size:13px;color:#92400e;margin-top:10px;text-align:center;";
+      wrap.appendChild(msg);
+    }
+  };
+  wrap.appendChild(btn);
+  app.appendChild(wrap);
+}
+
+
+// ===================== BUY CREDITS =====================
+function showBuyCredits(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  var cur=DB.getCurrentUser(); if(!cur) return;
+  var u=DB.getUser(cur.email); var cr=u?u.credits:0;
+
+  var wrap=dv("nocr");
+  wrap.appendChild(dv("nocr-icon","⚡"));
+  if(cr<=0){
+    wrap.appendChild(dv("nocr-title","Пополните счёт"));
+    wrap.appendChild(dv("nocr-sub","Чтобы пользоваться системой — пополните искры. Оплата переводом по номеру ниже."));
+  } else {
+    wrap.appendChild(mk("div",{class:"nocr-title",style:{color:"#92400e"}},"Купить искры"));
+    wrap.appendChild(dv("nocr-sub","Переведите оплату по номеру ниже и напишите нам в WhatsApp — начислим искры."));
+  }
+
+  var costInfo=dv(null);
+  costInfo.style.cssText="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px;margin-bottom:16px;text-align:center;";
+  costInfo.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#9a3412",marginBottom:"6px"}},"Сколько стоят действия:"));
+  costInfo.appendChild(mk("div",{style:{fontSize:"14px",color:"#7c2d12"}},"🔍 Поиск товара/работы/услуги — 2 искры"));
+  costInfo.appendChild(mk("div",{style:{fontSize:"14px",color:"#7c2d12"}},"📊 Расчёт цены — 1 искра"));
+  wrap.appendChild(costInfo);
+
+  var tariff=dv(null);
+  tariff.style.cssText="background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;";
+  tariff.appendChild(mk("div",{style:{fontSize:"40px",fontWeight:"900"}},"⚡ 250 искр"));
+  tariff.appendChild(mk("div",{style:{fontSize:"24px",fontWeight:"800",marginTop:"4px"}},"9 900 тг"));
+  tariff.appendChild(mk("div",{style:{fontSize:"13px",opacity:"0.85",marginTop:"4px"}},"≈ 40 тг за искру · до 125 поисков"));
+  wrap.appendChild(tariff);
+
+  var payBlock=dv(null);
+  payBlock.style.cssText="background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:16px;text-align:center;";
+  payBlock.appendChild(mk("div",{style:{fontSize:"15px",fontWeight:"800",color:"#0f172a",marginBottom:"8px"}},"📳 Оплата переводом"));
+  payBlock.appendChild(mk("div",{style:{fontSize:"13px",color:"#475569",lineHeight:"1.5",marginBottom:"10px"}},"Переведите 9 900 тг на номер ниже, затем напишите нам в WhatsApp — начислим 250 искр."));
+  var numBox=dv(null);
+  numBox.style.cssText="background:#f1f5f9;border-radius:10px;padding:14px;margin-bottom:6px;";
+  numBox.appendChild(mk("div",{style:{fontSize:"22px",fontWeight:"900",color:"#0f172a",letterSpacing:"0.5px"}},PAY_PHONE));
+  numBox.appendChild(mk("div",{style:{fontSize:"12px",color:"#64748b",marginTop:"4px"}},"UM Group · ИП UMMA"));
+  payBlock.appendChild(numBox);
+  numBox.appendChild(mk("div",{style:{fontSize:"11px",color:"#94a3b8",marginTop:"6px"}},"Связь и WhatsApp: "+ADMIN_PHONE));
+  var callBtn=mk("a",{href:"tel:"+ADMIN_PHONE.replace(/[^0-9+]/g,""),style:{display:"block",marginTop:"8px",background:"#1e40af",color:"#fff",borderRadius:"10px",padding:"12px",fontSize:"15px",fontWeight:"700",textDecoration:"none"}},"☎️ Связаться: "+ADMIN_PHONE);
+  payBlock.appendChild(callBtn);
+  wrap.appendChild(payBlock);
+
+  var waText="Здравствуйте! Я оплатил 9900 тг переводом за 250 искр UMMA AI. Мой email: "+cur.email;
+  var waBlock=dv(null);
+  waBlock.style.cssText="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border-radius:14px;padding:18px;margin-bottom:12px;text-align:center;";
+  waBlock.appendChild(mk("div",{style:{fontSize:"13px",opacity:"0.9",marginBottom:"10px",fontWeight:"600"}},"После оплаты — отправьте чек, мы начислим искры:"));
+  var waBtn=mk("a",{href:"https://wa.me/87775864046?text="+encodeURIComponent(waText),target:"_blank",style:{display:"block",background:"#fff",color:"#128C7E",borderRadius:"10px",padding:"14px",fontSize:"16px",fontWeight:"800",textDecoration:"none"}},"💬 Я оплатил — написать в WhatsApp");
+  waBlock.appendChild(waBtn);
+  waBlock.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.85",marginTop:"8px"}},"или позвоните: "+ADMIN_PHONE));
+  wrap.appendChild(waBlock);
+
+  var emailHint=dv(null,"Ваш email: "+cur.email);
+  emailHint.style.cssText="font-size:12px;color:#94a3b8;text-align:center;margin-bottom:16px;";
+  wrap.appendChild(emailHint);
+
+  if(cr>0){
+    var back=mk("button",{class:"bsm",style:{marginTop:"4px"}},"← Назад");
+    back.onclick=function(){ showHome(); };
+    wrap.appendChild(back);
+  }
+  app.appendChild(wrap);
+}
+
+// ===================== ADMIN PANEL =====================
+var adminTab="users";
+function showAdmin(){
+  var cur=DB.getCurrentUser();
+  if(!cur||cur.role!=="admin"){ showLogin(); return; }
+  adminTab=adminTab||"users";
+  renderAdmin();
+}
+
+function renderAdmin(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  var users=DB.getUsers();
+  var all=Object.keys(users).filter(function(e){ return e!==ADMIN_EMAIL; });
+  var pending=all.filter(function(e){ return users[e].status==="pending"; });
+  var active=all.filter(function(e){ return users[e].status==="active"; });
+  var totalCr=all.reduce(function(s,e){ return s+(users[e].credits||0); },0);
+
+  var wrap=dv("admin-panel");
+  var ah=dv("admin-header");
+  ah.appendChild(dv("admin-title","🔧 Панель администратора"));
+  ah.appendChild(dv("admin-sub","Управление пользователями и искрами"));
+  wrap.appendChild(ah);
+
+  // Статистика
+  var stats=dv("admin-stats");
+  [[all.length,"Всего пользователей","blue"],[pending.length,"Ожидают одобрения","gold"],[active.length,"Активных","green"],[totalCr,"Всего искр выдано","blue"]].forEach(function(s){
+    var c=dv("astat"); c.appendChild(dv("astat-n "+s[2],String(s[0]))); c.appendChild(dv("astat-l",s[1])); stats.appendChild(c);
+  });
+  wrap.appendChild(stats);
+
+  // Tabs + кнопка Добавить
+  var tabsRow=dv(null); tabsRow.style.cssText="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;";
+  var tabs=dv("admin-tabs"); tabs.style.cssText="display:flex;gap:8px;flex:1;";
+  [["users","👥 Пользователи"],["pending","⏳ Ожидают ("+pending.length+")"]].forEach(function(t){
+    var tab=mk("button",{class:"atab"+(adminTab===t[0]?" act":"")},t[1]);
+    tab.onclick=function(){ adminTab=t[0]; renderAdmin(); };
+    tabs.appendChild(tab);
+  });
+  tabsRow.appendChild(tabs);
+  var addUserBtn = mk("button",{style:{background:"#10b981",color:"#fff",border:"none",padding:"10px 18px",borderRadius:"10px",fontWeight:"700",cursor:"pointer",fontSize:"14px"}},"➕ Добавить клиента");
+  addUserBtn.onclick = function(){ showAddUserDialog(); };
+  tabsRow.appendChild(addUserBtn);
+  wrap.appendChild(tabsRow);
+
+  // Таблица
+  var tbl=dv("admin-table");
+  var hdr=dv("tbl-hdr users-grid");
+  ["Имя","Email","Телефон","Статус","Искры","Действия"].forEach(function(h){
+    var c=mk("div",null,h); hdr.appendChild(c);
+  });
+  tbl.appendChild(hdr);
+
+  var showList=adminTab==="pending"?pending:all;
+  if(showList.length===0){
+    var empty=dv("tbl-row"); empty.style.justifyContent="center"; empty.style.color="#94a3b8";
+    empty.appendChild(document.createTextNode(adminTab==="pending"?"Нет ожидающих заявок":"Нет пользователей"));
+    tbl.appendChild(empty);
+  }
+
+  showList.forEach(function(email){
+    var u=users[email];
+    var row=dv("tbl-row users-grid");
+
+    row.appendChild(mk("div",null,u.name||"—"));
+    row.appendChild(mk("div",{style:{fontSize:"12px",color:"#64748b"}},email));
+    row.appendChild(mk("div",{style:{fontSize:"12px"}},u.phone||"—"));
+
+    var statusBadge=dv("badge"+(u.status==="pending"?" pend":u.status==="active"?" act":" block"),
+      u.status==="pending"?"⏳ Ожидает":u.status==="active"?"✅ Активен":"🚫 Заблокирован");
+    row.appendChild(statusBadge);
+
+    var crCell=mk("div",{style:{fontWeight:"700",fontSize:"15px"}},"⚡ "+(u.credits||0));
+    row.appendChild(crCell);
+
+    // Кнопки действий
+    var actions=dv(null);
+    actions.style.display="flex"; actions.style.gap="6px"; actions.style.flexWrap="wrap";
+
+    if(u.status==="pending"){
+      var approve=mk("button",{class:"btn-xs green"},"✅ Одобрить");
+      approve.onclick=function(){
+        var amt=parseInt(prompt("Сколько искр выдать пользователю "+u.name+"?","10")||"0");
+        if(isNaN(amt)||amt<0) return;
+        users[email].status="active"; users[email].credits=amt;
+        DB.saveUsers(users); renderAdmin();
+      };
+      actions.appendChild(approve);
+    }
+
+    if(u.status==="active"){
+      var addCr=mk("button",{class:"btn-xs gold"},"⚡ Добавить");
+      addCr.onclick=function(){
+        var amt=parseInt(prompt("Сколько искр добавить "+u.name+"?\nТекущий баланс: "+(u.credits||0),"10")||"0");
+        if(isNaN(amt)||amt<=0) return;
+        users[email].credits=(users[email].credits||0)+amt;
+        DB.saveUsers(users); renderAdmin();
+      };
+      actions.appendChild(addCr);
+
+      var block=mk("button",{class:"btn-xs red"},"🚫");
+      block.title="Заблокировать";
+      block.onclick=function(){
+        if(confirm("Заблокировать "+u.name+"?")){ users[email].status="blocked"; DB.saveUsers(users); renderAdmin(); }
+      };
+      actions.appendChild(block);
+    }
+
+    if(u.status==="blocked"){
+      var unblock=mk("button",{class:"btn-xs blue"},"🔓 Разблокировать");
+      unblock.onclick=function(){ users[email].status="active"; DB.saveUsers(users); renderAdmin(); };
+      actions.appendChild(unblock);
+    }
+
+    // Прямая установка количества искр
+    var inp=mk("input",{class:"inp-small",type:"number",placeholder:"0"}); inp.value=u.credits||0;
+    var set=mk("button",{class:"btn-xs blue"},"Задать");
+    set.onclick=function(){
+      var v=parseInt(inp.value)||0;
+      users[email].credits=v; DB.saveUsers(users);
+      crCell.textContent="⚡ "+v;
+      alert("Искры обновлены: "+v);
+    };
+    actions.appendChild(inp); actions.appendChild(set);
+    row.appendChild(actions);
+    tbl.appendChild(row);
+  });
+
+  wrap.appendChild(tbl);
+
+  var backBtn=mk("button",{class:"bsm",style:{marginTop:"20px"}},"← На главную");
+  backBtn.onclick=function(){ showHome(); };
+  wrap.appendChild(backBtn);
+  app.appendChild(wrap);
+}
+
+// ===================== ДИАЛОГ ДОБАВИТЬ КЛИЕНТА =====================
+function showAddUserDialog(){
+  // Удаляем старый диалог если есть
+  var old = document.getElementById("add-user-dialog");
+  if(old) old.remove();
+
+  var overlay = mk("div",{id:"add-user-dialog",style:{position:"fixed",top:"0",left:"0",right:"0",bottom:"0",background:"rgba(0,0,0,0.5)",zIndex:"9999",display:"flex",alignItems:"center",justifyContent:"center",padding:"20px"}});
+  var modal = mk("div",{style:{background:"#fff",borderRadius:"16px",padding:"24px",maxWidth:"480px",width:"100%",boxShadow:"0 20px 50px rgba(0,0,0,0.3)"}});
+  modal.appendChild(mk("div",{style:{fontSize:"20px",fontWeight:"800",marginBottom:"6px",color:"#0f172a"}},"➕ Добавить клиента"));
+  modal.appendChild(mk("div",{style:{fontSize:"13px",color:"#64748b",marginBottom:"18px"}},"Клиент сможет войти с этим email и паролем"));
+
+  var errBox = mk("div",{style:{padding:"10px",background:"#fef2f2",color:"#dc2626",borderRadius:"8px",fontSize:"13px",marginBottom:"12px",display:"none"}});
+  modal.appendChild(errBox);
+
+  function field(label, type, placeholder, val){
+    var w = mk("div",{style:{marginBottom:"12px"}});
+    w.appendChild(mk("label",{style:{display:"block",fontSize:"13px",fontWeight:"600",color:"#334155",marginBottom:"6px"}},label));
+    var inp = mk("input",{type:type||"text",placeholder:placeholder||"",value:val||"",style:{width:"100%",padding:"10px 12px",border:"2px solid #e2e8f0",borderRadius:"10px",fontSize:"14px",fontFamily:"inherit",boxSizing:"border-box"}});
+    w.appendChild(inp);
+    modal.appendChild(w);
+    return inp;
+  }
+
+  var iName = field("Имя клиента", "text", "Иван Иванов");
+  var iPhone = field("Телефон", "tel", "+7 777 123 4567");
+  var iEmail = field("Email (для входа)", "email", "client@example.com");
+  var iPw = field("Пароль (минимум 6 символов)", "text", "придумайте пароль");
+  var iCredits = field("Искры (стартовое количество)", "number", "10", "10");
+
+  var btnRow = mk("div",{style:{display:"flex",gap:"10px",marginTop:"18px"}});
+  var btnCancel = mk("button",{style:{flex:"1",padding:"12px",border:"2px solid #e2e8f0",background:"#fff",borderRadius:"10px",fontWeight:"600",cursor:"pointer",fontSize:"14px"}},"Отмена");
+  btnCancel.onclick = function(){ overlay.remove(); };
+  var btnCreate = mk("button",{style:{flex:"2",padding:"12px",background:"#10b981",color:"#fff",border:"none",borderRadius:"10px",fontWeight:"700",cursor:"pointer",fontSize:"14px"}},"Создать клиента");
+  btnCreate.onclick = async function(){
+    errBox.style.display = "none";
+    var name = iName.value.trim();
+    var phone = iPhone.value.trim();
+    var email = iEmail.value.trim().toLowerCase();
+    var pw = iPw.value;
+    var credits = parseInt(iCredits.value)||0;
+    if(!name){ errBox.textContent="Введите имя"; errBox.style.display="block"; return; }
+    if(!email||!/\S+@\S+\.\S+/.test(email)){ errBox.textContent="Неверный email"; errBox.style.display="block"; return; }
+    if(!pw||pw.length<6){ errBox.textContent="Пароль минимум 6 символов"; errBox.style.display="block"; return; }
+    btnCreate.disabled=true; btnCreate.textContent="Создаю...";
+    // Создаём в Firebase
+    try{
+      var res = await DBFire.registerUser(email, pw, {
+        name: name, phone: phone, status: "active", credits: credits
+      });
+      if(!res.ok){
+        var msg = "Ошибка: "+(res.error||"неизвестная");
+        if(res.code === "auth/email-already-in-use") msg = "Email уже используется. Этот клиент уже зарегистрирован.";
+        errBox.textContent = msg; errBox.style.display="block";
+        btnCreate.disabled=false; btnCreate.textContent="Создать клиента";
+        return;
+      }
+      // Дублируем в localStorage чтобы в админке сразу был виден
+      DB.saveUser(email, {name:name, phone:phone, pw:"firebase", role:"user", status:"active", credits:credits, uid:res.uid, createdAt:Date.now()});
+      overlay.remove();
+      alert("✅ Клиент создан!\n\nEmail: "+email+"\nПароль: "+pw+"\nИскры: "+credits+"\n\nПередайте клиенту логин и пароль для входа.");
+      renderAdmin();
+    }catch(e){
+      errBox.textContent = "Ошибка: "+e.message; errBox.style.display="block";
+      btnCreate.disabled=false; btnCreate.textContent="Создать клиента";
+    }
+  };
+  btnRow.appendChild(btnCancel); btnRow.appendChild(btnCreate);
+  modal.appendChild(btnRow);
+
+  overlay.appendChild(modal);
+  overlay.onclick = function(e){ if(e.target === overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+  setTimeout(function(){ iName.focus(); }, 100);
+}
+
+// ===================== HOME =====================
+function showHome(){
+  var cur=DB.getCurrentUser();
+  if(!cur){ showLogin(); return; }
+  var u=DB.getUser(cur.email);
+  if(!u){ DB.clearCurrentUser(); showLogin(); return; }
+  if(u.status==="pending"){ showPending(); return; }
+  if(cur.role==="admin"){ showAdmin(); return; }
+
+  var app=document.getElementById("app"); app.innerHTML="";
+  var h=DB.getHistory(cur.email);
+
+  var hero=dv("hh");
+  hero.appendChild(dv("hl","Здравствуйте, "+cur.name));
+  hero.appendChild(dv("hn","UMMA AI"));
+  hero.appendChild(dv("hsu","Загрузите ТЗ из Гоззакупа — найдём товар в РК / РФ / Китае, рассчитаем выгодность"));
+  var si=dv("spark-info","⚡ "+( u.credits||0)+" искр");
+  hero.appendChild(si);
+  app.appendChild(hero);
+
+  var modes=[
+    {id:"goods",icon:"📦",title:"Товар",desc:"Закупка товаров",cls:"g",f:["Объяснение ТЗ","Товары РК + РФ","Аналоги Китай","Расчёт выгодности"]},
+    {id:"works",icon:"🔨",title:"Работа",desc:"Строительные работы",cls:"w",f:["Материалы РК","Субподрядчики","Сметчики","Расчёт сметы"]},
+    {id:"services",icon:"🛎",title:"Услуга",desc:"Услуги и обслуживание",cls:"s",f:["Оборудование","Компании-исполнители","Специалисты ИП","Расчёт"]},
+    {id:"calc",icon:"📊",title:"Расчёт",desc:"Маржа и победная цена",cls:"c",f:["Маржа и прибыль","Победная цена","Данные госзакупок РК","Похожие тендеры"]}
+  ];
+  var mc=dv("mc");
+  modes.forEach(function(m){
+    var c=dv("card "+m.cls);
+    c.appendChild(mk("span",{class:"mi"},m.icon));
+    c.appendChild(dv("mn",m.title));
+    c.appendChild(dv("md",m.desc));
+    var ul=mk("ul",{class:"mf"});
+    m.f.forEach(function(f){ ul.appendChild(mk("li",null,f)); });
+    c.appendChild(ul);
+    c.appendChild(dv("mb","Выбрать →"));
+    c.onclick=function(){ showMode(m.id); };
+    mc.appendChild(c);
+  });
+  app.appendChild(mc);
+
+  if(h.length>0){
+    var sc=dv("sc"); var bm={goods:0,works:0,services:0};
+    h.forEach(function(x){ if(bm[x.mode]!==undefined) bm[x.mode]++; });
+    [[h.length,"Всего"],[bm.goods,"📦 Товары"],[bm.works,"🔨 Работы"],[bm.services,"🛎 Услуги"]].forEach(function(s){
+      var c=dv("scard"); c.appendChild(dv("sn",String(s[0]))); c.appendChild(dv("sl",s[1])); sc.appendChild(c);
+    });
+    app.appendChild(sc);
+    var hc=dv("hc"); hc.appendChild(dv("hct","📋 Последние анализы"));
+    var icons={goods:"📦",works:"🔨",services:"🛎"};
+    h.slice(0,5).forEach(function(x){
+      var hi=dv("hi2");
+      hi.appendChild(dv("hic",icons[x.mode]||"📄"));
+      var inf=dv("hin"); inf.appendChild(dv("hina",x.type||"Без названия")); inf.appendChild(dv("hinb",x.lot?"Лот "+x.lot:"Без номера")); hi.appendChild(inf);
+      var d=new Date(x.date);
+      hi.appendChild(dv("hid",d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})));
+      hi.onclick=function(){ showMode(x.mode); };
+      hc.appendChild(hi);
+    });
+    app.appendChild(hc);
+  }
+}
+
+// ===================== MODE FORM =====================
+var mState={};
+function showMode(mode){
+  var cur=DB.getCurrentUser();
+  if(!cur){ showLogin(); return; }
+  var u=DB.getUser(cur.email);
+  if(!u||u.status!=="active"){ showPending(); return; }
+  if((u.credits||0)<=0){ showBuyCredits(); return; }
+
+  mState={mode:mode,screen:"form",lotInfo:"",lotNumber:"",lotBudget:"",lotQty:"1",lotWeightKg:"5",lotUnit:"м²",lotPeriod:"12",margin:"15",competitors:"",loading:false,step:"",result:null,error:"",fileName:"",fileData:null,calcDone:false,calcLoading:false,calcError:"",calcStep:"",calcType:"goods",calcName:"",calcLot:"",calcBin:"",calcBudget:"",calcQty:"1",calcVolume:"",calcCompetitors:"",calcMargin:"15",calcCost:""};
+  renderMode();
+}
+
+function renderMode(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  if(mState.mode==="calc"){ app.appendChild(renderCalcForm()); return; }
+  if(mState.screen==="form"){app.appendChild(renderModeForm());}else{renderResult();}
+}
+
+// Форма отдельного режима "Расчёт"
+function renderCalcForm(){
+  if(mState.screen==="result"){ return renderCalcResult(); }
+  var cur=DB.getCurrentUser(); var u=DB.getUser(cur.email);
+  var cr=u?u.credits:0;
+  var wrap=dv("fp");
+  var back=mk("button",{class:"bb"},"← Назад"); back.onclick=function(){ showHome(); }; wrap.appendChild(back);
+  wrap.appendChild(dv("fht","📊 Расчёт — маржа и победная цена"));
+  wrap.appendChild(dv("fhs","У вас ⚡ "+cr+" искр"));
+  var tip=dv("tip"); tip.appendChild(mk("span",null,"💡")); tip.appendChild(mk("span",null,"Заполните данные из тендера на портале госзакупок. Система рассчитает маржу, победную цену и покажет реальные данные похожих тендеров.")); wrap.appendChild(tip);
+
+  // Тип закупки
+  var c0=dv("fc"); c0.appendChild(dv("fct","Тип закупки"));
+  var tg=mk("div",{style:{display:"flex",gap:"8px",flexWrap:"wrap"}});
+  [["goods","📦 Товар"],["works","🔨 Работа"],["services","🛎 Услуга"]].forEach(function(t){
+    var act=(mState.calcType||"goods")===t[0];
+    var b=mk("button",{class:"bsm",style:{flex:"1",minWidth:"90px",background:act?"#2563eb":"#f1f5f9",color:act?"#fff":"#334155",border:"none",padding:"10px",borderRadius:"8px",fontWeight:"700"}},t[1]);
+    b.onclick=function(){ mState.calcType=t[0]; renderMode(); };
+    tg.appendChild(b);
+  });
+  c0.appendChild(tg); wrap.appendChild(c0);
+
+  var ct=mState.calcType||"goods";
+  var c2=dv("fc"); c2.appendChild(dv("fct","📋 Данные тендера"));
+  var pg=mk("div",{class:"pg"});
+  // Общие поля
+  var fields=[
+    ["Наименование","calcName",ct==="goods"?"Держатель туалетной бумаги хром":"Ремонт кровли","text"],
+    ["Номер лота","calcLot","16970633","text"],
+    ["БИН поставщика (если есть)","calcBin","000000000000","text"],
+    ["Общая сумма тендера (тг)","calcBudget","500000","number"],
+    ["Кол-во участников","calcCompetitors","","number"],
+    ["Ваша себестоимость (тг)","calcCost","","number"]
+  ];
+  if(ct==="goods") fields.splice(4,0,["Количество (шт)","calcQty","1","number"]);
+  if(ct==="works"||ct==="services") fields.splice(4,0,["Объём (м²/ед.)","calcVolume","","text"]);
+  fields.forEach(function(r){
+    var pb=dv("pb"); pb.appendChild(mk("label",null,r[0]));
+    var inp=mk("input",{type:r[3],placeholder:r[2]}); inp.value=mState[r[1]]||"";
+    inp.oninput=function(){ mState[r[1]]=inp.value; };
+    pb.appendChild(inp); pg.appendChild(pb);
+  });
+  c2.appendChild(pg);
+  // Описание / ТЗ (для всех типов) — чем подробнее, тем точнее расчёт и поиск похожих тендеров
+  c2.appendChild(dv("od","Описание / ТЗ (необязательно, но улучшает точность)"));
+  var taC=mk("textarea",{placeholder:"Опишите подробнее: характеристики товара, объём работ, требования заказчика..."});
+  taC.value=mState.lotInfo==="[PDF загружен]"?"":mState.lotInfo;
+  taC.oninput=function(){ mState.lotInfo=taC.value; };
+  c2.appendChild(taC);
+  // Загрузка файла (для всех типов)
+  c2.appendChild(dv("od","или загрузите файл (ТЗ / смета)"));
+  var fi=document.createElement("input"); fi.type="file"; fi.accept=".pdf,.xlsx,.xls,.csv"; fi.style.display="none"; document.body.appendChild(fi);
+  fi.addEventListener("change",function(){ if(fi.files[0]) handleFileUpload(fi.files[0]); });
+  var dz=mk("div",{class:"dz"+(mState.fileName?" act":"")}); dz.onclick=function(){ fi.value=""; fi.click(); };
+  if(mState.fileName){ dz.appendChild(dv("dzf","📄 "+mState.fileName)); }
+  else { dz.appendChild(dv("dzt","📂 Загрузить PDF / Excel")); }
+  c2.appendChild(dz);
+  wrap.appendChild(c2);
+  if(mState.error) wrap.appendChild(dv("eb","⚠ "+mState.error));
+  var btn=mk("button",{class:"ba"});
+  if(mState.loading){ btn.setAttribute("disabled","true"); btn.appendChild(dv("sp")); btn.appendChild(document.createTextNode(" "+mState.step)); }
+  else{ btn.appendChild(document.createTextNode("📊 Рассчитать")); btn.onclick=doCalcMode; }
+  wrap.appendChild(btn);
+  return wrap;
+}
+
+function renderModeForm(){
+  var m=mState.mode;
+  var cur=DB.getCurrentUser(); var u=DB.getUser(cur.email);
+  var cr=u?u.credits:0;
+
+  var wrap=dv("fp");
+  var back=mk("button",{class:"bb"},"← Назад"); back.onclick=function(){ showHome(); }; wrap.appendChild(back);
+
+  var icons={goods:"📦",works:"🔨",services:"🛎"};
+  var titles={goods:"Товар — Анализ тендера",works:"Работа — Анализ тендера",services:"Услуга — Анализ тендера"};
+  var tips={goods:"Чем подробнее ТЗ — тем точнее анализ. Укажите модель, мощность, размеры.",works:"Найдём материалы, подрядчиков и сметчиков. Укажите площадь работ.",services:"Найдём компании и специалистов. Укажите срок договора в месяцах."};
+  var phs={goods:"Например: Светодиодный фонарь 150Вт COB IP65...",works:"Например: Ремонт кровли 1200 м², демонтаж, мембрана ТПО...",services:"Например: Чистка канализации диаметр 200мм, длина 500м..."};
+
+  wrap.appendChild(dv("fht",icons[m]+" "+titles[m]));
+  wrap.appendChild(dv("fhs","У вас ⚡ "+cr+" искр"));
+
+  var tip=dv("tip"); tip.appendChild(mk("span",null,"💡")); tip.appendChild(mk("span",null,tips[m])); wrap.appendChild(tip);
+
+  // Загрузка файла
+  var c1=dv("fc"); c1.appendChild(dv("fct","📄 Техническая спецификация"));
+  var fi=document.createElement("input"); fi.type="file"; fi.accept=".pdf,.xlsx,.xls,.csv"; fi.style.display="none"; document.body.appendChild(fi);
+  fi.addEventListener("change",function(){ if(fi.files[0]) handleFileUpload(fi.files[0]); });
+  var dz=mk("div",{class:"dz"+(mState.fileName?" act":"")});
+  dz.onclick=function(){ fi.value=""; fi.click(); };
+  dz.ondragover=function(e){ e.preventDefault(); };
+  dz.ondrop=function(e){ e.preventDefault(); if(e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]); };
+  if(mState.fileName){
+    var fr=mk("div",{style:{display:"flex",alignItems:"center",justifyContent:"center",gap:"12px"}});
+    fr.appendChild(mk("span",{style:{fontSize:"28px"}},"📄"));
+    var finfo=dv(null); finfo.appendChild(dv("dzf",mState.fileName)); finfo.appendChild(dv("dzh","Нажмите чтобы заменить")); fr.appendChild(finfo);
+    var xb=mk("button",{class:"bsm"},"Удалить"); xb.onclick=function(e){ e.stopPropagation(); mState.fileName=""; mState.fileData=null; mState.lotInfo=""; renderMode(); }; fr.appendChild(xb);
+    dz.appendChild(fr);
+  } else {
+    dz.appendChild(dv("dzi","📂")); dz.appendChild(dv("dzt","Перетащите PDF/Excel или нажмите")); dz.appendChild(dv("dzs","PDF, Excel, CSV"));
+  }
+  c1.appendChild(dz);
+  c1.appendChild(dv("od","или введите текст"));
+  var ta=mk("textarea",{placeholder:phs[m]}); ta.value=mState.lotInfo==="[PDF загружен]"?"":mState.lotInfo;
+  ta.oninput=function(){ mState.lotInfo=ta.value; }; c1.appendChild(ta);
+  wrap.appendChild(c1);
+
+  // Параметры
+  var c2=dv("fc"); c2.appendChild(dv("fct","📋 Параметры тендера"));
+  var pg=mk("div",{class:"pg"});
+  var fields;
+  if(m==="goods"){
+    // Товар: только номер лота (параметры тендера — в отдельном Расчёте)
+    fields=[["Номер лота","lotNumber","16970633","text"]];
+  } else {
+    // Работы/услуги: оставляем бюджет и пр. (там пока нужно)
+    fields=[["Номер лота","lotNumber","16970633","text"],["Бюджет (тг)","lotBudget","500000","number"]];
+    if(m==="services") fields.push(["Срок (мес)","lotPeriod","12","number"]);
+    fields.push(["Маржа %","margin","15","number"]);
+    fields.push(["Кол-во участников (если видно)","competitors","","number"]);
+  }
+  fields.forEach(function(r){
+    var pb=dv("pb"); pb.appendChild(mk("label",null,r[0]));
+    var inp=mk("input",{type:r[3],placeholder:r[2]}); inp.value=mState[r[1]];
+    inp.oninput=function(){ mState[r[1]]=inp.value; renderMode(); };
+    pb.appendChild(inp); pg.appendChild(pb);
+  });
+  c2.appendChild(pg);
+  var b=parseInt(mState.lotBudget)||0,q=parseInt(mState.lotQty)||1,w=parseFloat(mState.lotWeightKg)||5,p2=parseInt(mState.lotPeriod)||12;
+  if(b>0){
+    var cp=dv("cp"); cp.appendChild(mk("span",{class:"cpl"},"Предварительно:"));
+    var rows=[["Бюджет",fmt(b)+" тг"]];
+    if(m==="goods") rows.push(["За 1 шт",fmt(Math.round(b/q))+" тг"],["Доставка 1 шт",fmt(Math.round(w*1.3*455))+" тг"]);
+    // works: нет расчёта за единицу
+    if(m==="services") rows.push(["В месяц",fmt(Math.round(b/p2))+" тг/мес"]);
+    rows.forEach(function(r){ var it=dv("cpi"); it.appendChild(document.createTextNode(r[0]+": ")); it.appendChild(mk("b",null,r[1])); cp.appendChild(it); });
+    c2.appendChild(cp);
+  }
+  wrap.appendChild(c2);
+  if(mState.error) wrap.appendChild(dv("eb","⚠ "+mState.error));
+  var btn=mk("button",{class:"ba"});
+  if(mState.loading){ btn.setAttribute("disabled","true"); btn.appendChild(dv("sp")); btn.appendChild(document.createTextNode(" "+mState.step)); }
+  else{ btn.appendChild(document.createTextNode("🔍 Найти")); btn.onclick=doAnalyze; }
+  wrap.appendChild(btn);
+  return wrap;
+}
+
+function handleFileUpload(file){
+  mState.fileName=file.name; mState.error="";
+  var ext=file.name.split(".").pop().toLowerCase(); renderMode();
+  if(ext==="pdf"){
+    var r=new FileReader(); r.onload=function(){ mState.fileData={type:"pdf",base64:r.result.split(",")[1]}; mState.lotInfo="[PDF загружен]"; renderMode(); }; r.readAsDataURL(file);
+  } else if(["xlsx","xls","csv"].indexOf(ext)>=0){
+    var r2=new FileReader(); r2.onload=function(ev){
+      try{ var wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"}); var txt="";
+        wb.SheetNames.forEach(function(n){ txt+="\n"+n+"\n"+XLSX.utils.sheet_to_csv(wb.Sheets[n]); });
+        mState.fileData={type:"excel",text:txt}; mState.lotInfo=txt.slice(0,3000); renderMode();
+      }catch(e){ mState.error="Ошибка: "+e.message; mState.fileName=""; renderMode(); }
+    }; r2.readAsArrayBuffer(file);
+  } else { mState.error="Поддерживаются: PDF, Excel, CSV"; mState.fileName=""; renderMode(); }
+}
+
+// ===================== ANALYZE =====================
+async function doAnalyze(){
+  if(!mState.lotInfo.trim()&&!mState.fileData){ mState.error="Введите ТЗ или загрузите файл"; renderMode(); return; }
+
+  var cacheKey = null;
+  if(mState.lotInfo && mState.lotInfo.length > 10 && !mState.fileData){
+    cacheKey = (mState.mode+"_"+mState.lotInfo).toLowerCase().replace(/[^a-zа-я0-9]/gi,"").slice(0,200);
+    try{
+      var cached = await fbDB.collection("search_cache").doc(cacheKey).get();
+      if(cached.exists){
+        var cd = cached.data();
+        if((Date.now()-(cd.savedAt||0)) < 30*24*60*60*1000 && cd.result){
+          mState.result = JSON.parse(cd.result);
+          mState.result._fromCache = true;
+          mState.screen = "result"; renderMode(); return;
+        }
+      }
+    }catch(e){ console.log("cache read:", e.message); }
+  }
+
+  // Проверяем искры
+  var cur=DB.getCurrentUser(); var u=DB.getUser(cur.email);
+  if(!u||(u.credits||0)<COST_PER_ANALYSIS){ showBuyCredits(); return; }
+
+  mState.error=""; mState.loading=true; mState.step="Анализирую..."; mState.result=null;
+  mState.calcDone=false; mState.calcError=""; mState.calcLoading=false; renderMode();
+
+  var content=(mState.fileData&&mState.fileData.type==="excel")?"ТЗ:\n"+mState.fileData.text.slice(0,4000):mState.lotInfo;
+  var b=parseInt(mState.lotBudget)||0,q=parseInt(mState.lotQty)||1,w=parseFloat(mState.lotWeightKg)||5;
+  var mg=parseInt(mState.margin)||15,p2=parseInt(mState.lotPeriod)||12;
+  var bpu=b>0?Math.round(b/q):0,dpu=Math.round(w*1.3*455),dtotal=dpu*q,bpm=b>0?Math.round(b/p2):0;
+
+  var prompts={
+    goods:"Помощник по госзакупкам. Найди товары ТОЧНО по характеристикам ТЗ, с прямыми ссылками на карточки.\n"+
+      "ПРАВИЛО: совпадение по всем ключевым параметрам ТЗ (тип, бренд если указан, объём, размер, материал). Не подходит — не добавляй. Лучше пусто, чем не тот товар.\n"+
+      "Сайт любой (РК/РФ): kaspi, satu, ozon, wildberries, dns, citilink и др. Ссылка ведёт на карточку с ценой и фото.\n"+
+      "Сделай 1 web_search. Найди 3-4 товара с прямыми ссылками (rkProducts).\n"+
+      "Китай (chinaProducts 2): аналоги того же типа на alibaba/made-in-china/1688. Прямая ссылка productUrl. priceCNY + priceKZT (1 CNY=455 KZT).\n"+
+      "Верни ТОЛЬКО JSON:\n"+
+      "{\"productType\":\"тип\",\"tzExplanation\":\"кратко\",\"tzPoints\":[{\"label\":\"параметр\",\"value\":\"значение\"}],"+
+      "\"rkProducts\":[{\"name\":\"название как у продавца\",\"source\":\"сайт\",\"seller\":\"магазин\",\"price\":8500,\"productUrl\":\"прямая ссылка\",\"sellerUrl\":\"\",\"searchKeywords\":\"слова\",\"matchNote\":\"какие параметры ТЗ совпали\"}],"+
+      "\"chinaProducts\":[{\"nameRu\":\"название\",\"nameOriginal\":\"english\",\"source\":\"alibaba\",\"seller\":\"завод\",\"priceCNY\":200,\"priceKZT\":"+Math.round(200*455)+",\"productUrl\":\"прямая ссылка\",\"searchKeywordsEn\":\"english kw\",\"matchTZ\":\"100%\",\"isBest\":true,\"pros\":[\"плюс\"]}],"+
+      "\"recommendations\":[\"совет\"],\"risks\":[\"риск\"]}\n"+
+      "ТЗ: "+content+"\nБюджет:"+b+"тг Кол:"+q+"шт /шт:"+bpu+"тг",
+
+    works:"Помощник по госзакупкам. Найди материалы под ТЗ и компании-подрядчиков.\n"+
+      "Материал — ТОЧНО под ТЗ (тип, бренд, размер, ГОСТ). Не нашёл точный — не добавляй. Прямая ссылка productUrl. Сайт любой (РК/РФ).\n"+
+      "Сделай 1 web_search. materials 3-4, contractors 2-3, estimators 1-2. Подрядчики: sellerUrl = сайт компании.\n"+
+      "Верни ТОЛЬКО JSON:\n"+
+      "{\"workType\":\"тип\",\"tzExplanation\":\"кратко\",\"tzPoints\":[{\"label\":\"п\",\"value\":\"з\"}],"+
+      "\"materials\":[{\"name\":\"материал\",\"source\":\"satu.kz\",\"seller\":\"продавец\",\"price\":50000,\"unit\":\"м²\",\"productUrl\":\"\",\"searchKeywords\":\"слова\",\"matchNote\":\"зачем\"}],"+
+      "\"contractors\":[{\"name\":\"компания\",\"specialization\":\"что\",\"source\":\"сайт\",\"city\":\"Алматы\",\"priceFrom\":500000,\"priceTo\":800000,\"sellerUrl\":\"\",\"searchKeywords\":\"слова\",\"matchNote\":\"почему\"}],"+
+      "\"estimators\":[{\"name\":\"сметчик\",\"source\":\"olx.kz\",\"price\":30000,\"sellerUrl\":\"\",\"searchKeywords\":\"сметчик\"}],"+
+      "\"recommendations\":[\"совет\"],\"risks\":[\"риск\"]}\n"+
+      "ТЗ: "+content+"\nБюджет:"+b+"тг",
+
+    services:"Помощник по госзакупкам. Найди оборудование под ТЗ, компании и специалистов для услуги.\n"+
+      "Оборудование — ТОЧНО под ТЗ. Не нашёл точное — не добавляй. Прямая ссылка productUrl. Сайт любой.\n"+
+      "Сделай 1 web_search. equipments 2-3, companies 2-3, specialists 1-2. Компании: sellerUrl = сайт.\n"+
+      "Верни ТОЛЬКО JSON:\n"+
+      "{\"serviceType\":\"тип\",\"tzExplanation\":\"кратко\",\"tzPoints\":[{\"label\":\"п\",\"value\":\"з\"}],"+
+      "\"equipments\":[{\"name\":\"оборудование\",\"source\":\"satu.kz\",\"seller\":\"продавец\",\"price\":50000,\"productUrl\":\"\",\"searchKeywords\":\"слова\",\"matchNote\":\"зачем\"}],"+
+      "\"companies\":[{\"name\":\"компания\",\"specialization\":\"что\",\"source\":\"сайт\",\"city\":\"Алматы\",\"pricePerMonth\":100000,\"sellerUrl\":\"\",\"searchKeywords\":\"слова\",\"matchNote\":\"почему\"}],"+
+      "\"specialists\":[{\"name\":\"специалист\",\"specialization\":\"спец\",\"source\":\"olx.kz\",\"pricePerMonth\":80000,\"sellerUrl\":\"\",\"searchKeywords\":\"слова\"}],"+
+      "\"recommendations\":[\"совет\"],\"risks\":[\"риск\"]}\n"+
+      "ТЗ: "+content+"\nБюджет:"+b+"тг Срок:"+p2+"мес"
+  };
+
+  var msgContent=(mState.fileData&&mState.fileData.type==="pdf")
+    ?[{type:"document",source:{type:"base64",media_type:"application/pdf",data:mState.fileData.base64}},{type:"text",text:prompts[mState.mode]}]
+    :prompts[mState.mode];
+
+  try{
+    // Запрос к API. web_search для поиска товаров и ссылок.
+    // ЭКОНОМИЯ: web_fetch убран (не читает JS-сайты Kaspi/1688, только тратил деньги).
+    // max_tokens 14000, max_uses 3 — чтобы анализ укладывался в ~$0,18-0,20.
+    var baseBody={model:"claude-sonnet-4-6",max_tokens:4000,
+      system:[{type:"text",text:"Ты выводишь ТОЛЬКО валидный JSON-объект. Начинай ответ СРАЗУ с символа { без вводных фраз, пояснений, markdown ```json или текста после JSON. Только чистый JSON от { до }. Будь краток в текстовых полях.",cache_control:{type:"ephemeral"}}],
+      messages:[{role:"user",content:msgContent}]};
+    var toolVersions=["web_search_20260209","web_search_20250305"];
+
+    async function callAPI(toolType){
+      var body=Object.assign({},baseBody);
+      if(toolType){
+        body.tools=[{type:toolType,name:"web_search",max_uses:1,allowed_callers:["direct"]}];
+      }
+      // Запрос идёт на НАШ backend, а он сам обращается к Claude с спрятанным ключом
+      var r=await fetch(BACKEND_URL+"/api/claude",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body)
+      });
+      return r.json();
+    }
+
+    mState.step="🔍 Ищу товары и продавцов в интернете..."; renderMode();
+    var data=null, usedTool=null;
+    // Пробуем версии инструмента по очереди
+    for(var vi=0; vi<toolVersions.length; vi++){
+      data=await callAPI(toolVersions[vi]);
+      if(!data.error){ usedTool=toolVersions[vi]; break; }
+      var em=(data.error.message||"").toLowerCase();
+      console.warn("UMMA: web_search ("+toolVersions[vi]+") ошибка:",data.error.message);
+      // Если ошибка не про инструмент — нет смысла перебирать версии
+      var toolIssue = em.indexOf("web_search")>=0||em.indexOf("tool")>=0||em.indexOf("not allowed")>=0||em.indexOf("permission")>=0||em.indexOf("enable")>=0||em.indexOf("invalid")>=0;
+      if(!toolIssue) break;
+    }
+    // Если все версии с поиском не прошли — последний шанс без поиска
+    if(data && data.error){
+      console.warn("UMMA: переключаюсь на режим БЕЗ веб-поиска");
+      mState.step="Анализирую (без веб-поиска)..."; renderMode();
+      data=await callAPI(null);
+    }
+    if(data.error) throw new Error((data.error.message||"API error")+(data.error.type?" ("+data.error.type+")":""));
+    if(!data.content) throw new Error("Пустой ответ от API");
+    // Модель возвращает несколько блоков (поиск + текст) — собираем только text
+    var raw="";
+    data.content.forEach(function(x){ if(x.type==="text") raw+=x.text; });
+    if(!raw.trim()) throw new Error("ИИ вернул пустой текст. stop_reason="+(data.stop_reason||"?"));
+    var parsed=extractJSON(raw);
+    if(!parsed){
+      console.error("UMMA: не удалось распарсить JSON. stop_reason=",data.stop_reason,"\nСырой ответ:\n",raw);
+      throw new Error("ИИ вернул повреждённый JSON (stop_reason="+(data.stop_reason||"?")+"). Обычно помогает повтор. Полный ответ — в консоли (F12).");
+    }
+    // Диагностика веб-поиска и проверки страниц
+    var searchCount=0, fetchCount=0, searchErr=null, resultCount=0;
+    data.content.forEach(function(x){
+      if(x.type==="server_tool_use"&&x.name==="web_search") searchCount++;
+      if(x.type==="server_tool_use"&&x.name==="web_fetch") fetchCount++;
+      if(x.type==="web_search_tool_result"){
+        if(x.content&&x.content.type==="web_search_tool_result_error") searchErr=x.content.error_code||"error";
+        else if(Array.isArray(x.content)) resultCount+=x.content.length;
+      }
+    });
+    parsed._webSearchUsed = resultCount>0;
+    parsed._searchInfo = {count:searchCount, fetches:fetchCount, results:resultCount, error:searchErr, tool:usedTool};
+    console.log("UMMA: поисков="+searchCount+", открыто страниц="+fetchCount+", результатов="+resultCount+", ошибка="+(searchErr||"нет")+", инструмент="+(usedTool||"нет"));
+    // Списываем искру
+    u.credits=(u.credits||0)-COST_PER_ANALYSIS; DB.saveUser(cur.email,u); renderCrDisplay();
+    mState.result=parsed; mState.screen="result";
+    if(cacheKey){ try{ fbDB.collection("search_cache").doc(cacheKey).set({result:JSON.stringify(parsed),savedAt:Date.now(),query:mState.lotInfo.slice(0,100)}); }catch(e){ console.log("cache write:",e.message); } }
+    DB.addHistory(cur.email,{id:Date.now(),mode:mState.mode,lot:mState.lotNumber,type:parsed.productType||parsed.workType||parsed.serviceType||"",date:new Date().toISOString()});
+  }catch(e){ console.error("UMMA analyze error:",e); mState.error="Ошибка: "+e.message; }
+  finally{ mState.loading=false; mState.step=""; renderMode(); }
+}
+
+// ===================== РАСЧЁТ МАРЖИ (отдельное действие, 1 искра) =====================
+// Берёт найденные товары + реальные данные госзакупок РК → считает маржу и победную цену.
+async function doCalculate(){
+  var cur=DB.getCurrentUser(); var u=DB.getUser(cur.email);
+  if(!u||(u.credits||0)<COST_CALC){ showBuyCredits(); return; }
+  if(!mState.result){ mState.calcError="Сначала выполните поиск"; renderMode(); return; }
+
+  mState.calcError=""; mState.calcLoading=true; mState.calcStep="Ищу похожие тендеры..."; renderMode();
+
+  var R=mState.result;
+  var b=parseInt(mState.lotBudget)||0, mg=parseInt(mState.margin)||15;
+  var typeName=R.productType||R.workType||R.serviceType||mState.lotInfo.slice(0,60);
+
+  // 1) Тянем реальные данные госзакупок через backend (похожие лоты)
+  var gzData=null;
+  try{
+    mState.calcStep="Получаю данные госзакупок..."; renderMode();
+    var q=encodeURIComponent(typeName.slice(0,40));
+    var gr=await fetch(BACKEND_URL+"/api/goszakup/search?q="+q);
+    if(gr.ok) gzData=await gr.json();
+  }catch(e){ console.log("Госзакупки недоступны:",e.message); }
+
+  // 2) Собираем найденные цены из поиска (для себестоимости)
+  var foundPrices=[];
+  if(R.chinaProducts) R.chinaProducts.forEach(function(p){ var k=p.priceKZT||(p.priceCNY?Math.round(p.priceCNY*CNY_TO_KZT):0); if(k>0) foundPrices.push(k); });
+  if(R.rkProducts) R.rkProducts.forEach(function(p){ if(p.price>0) foundPrices.push(p.price); });
+  if(R.materials) R.materials.forEach(function(p){ if(p.price>0) foundPrices.push(p.price); });
+  if(R.equipments) R.equipments.forEach(function(p){ if(p.price>0) foundPrices.push(p.price); });
+
+  // 3) Готовим данные госзакупок для ИИ (статистика похожих лотов)
+  var gzText="нет данных";
+  if(gzData&&gzData.stats&&gzData.stats.count>0){
+    var st=gzData.stats;
+    gzText="Похожих тендеров: "+st.count+". Средняя: "+fmt(st.avg)+" тг, мин: "+fmt(st.min)+", макс: "+fmt(st.max)+", медиана: "+fmt(st.median)+" тг."+(st.unit&&st.unit.median>0?(" Цена за штуку: медиана "+fmt(st.unit.median)+" тг/шт, мин "+fmt(st.unit.min)+" тг/шт."):"");
+  } else if(gzData&&gzData.lots&&gzData.lots.length){
+    var amounts=gzData.lots.map(function(l){return l.amount;}).filter(function(a){return a>0;});
+    if(amounts.length){
+      gzText="Найдено "+amounts.length+" похожих тендеров. Суммы: "+amounts.slice(0,10).join(", ")+" тг";
+    }
+  }
+
+  mState.calcStep="Считаю победную цену..."; renderMode();
+
+  // 4) Запрос к Claude — только расчёт (дёшево, без web_search)
+  var calcPrompt="Ты помощник по госзакупкам РК. Рассчитай маржу и победную цену. Верни ТОЛЬКО JSON (без вступлений):\n"+
+    "{\"tenderBudget\":"+b+",\"costTotal\":0,\"marginAmount\":0,\"ourPriceTotal\":0,\"profitTotal\":0,"+
+    "\"isWorthIt\":true,\"verdict\":\"вывод стоит ли участвовать\",\"winChance\":\"высокий/средний/низкий\","+
+    "\"winPrice\":0,\"winPriceMin\":0,\"winPriceMax\":0,\"winPriceNote\":\"обоснование цены\","+
+    "\"marketAnalysis\":\"анализ похожих тендеров из госзакупок\"}\n\n"+
+    "ДАННЫЕ:\nТип: "+typeName+"\nБюджет тендера: "+b+" тг\nМаржа желаемая: "+mg+"%\n"+
+    "Найденные цены закупки (себестоимость): "+(foundPrices.length?foundPrices.join(", ")+" тг":"не найдены, оцени сам")+"\n"+
+    (mState.competitors?"Участников: "+mState.competitors+"\n":"")+
+    "Данные госзакупок РК (реальные похожие тендеры): "+gzText+"\n\n"+
+    "РАСЧЁТ:\n"+
+    "1) costTotal = минимальная разумная себестоимость из найденных цен (бери самую низкую цену Китая/поставщика).\n"+
+    "2) ourPriceTotal = costTotal * "+(1+mg/100)+" (наша цена с маржой).\n"+
+    "3) marginAmount = ourPriceTotal - costTotal. profitTotal = winPrice - costTotal.\n"+
+    "4) ПОБЕДНАЯ ЦЕНА по правилам РК: победитель = наименьшая цена. Порог демпинга для товаров/услуг = 10%, СМР = 2%, ремонт зданий = 20%, ремонт дорог = 5%. "+
+    "winPrice = бюджет минус (порог демпинга минус 0.5%) — чуть выше порога, побеждает без риска обеспечения демпинга. Для товаров winPrice ≈ "+Math.round(b*0.90)+" тг (скидка 10%). "+
+    "Если есть данные госзакупок — учти реальные цены побед. winPrice не ниже costTotal.\n"+
+    "5) winPriceMin/Max — диапазон. winPriceNote — кратко объясни (порог демпинга, данные рынка).\n"+
+    "6) marketAnalysis — если есть данные госзакупок, проанализируй: средняя сумма похожих тендеров, как это влияет на цену. Если данных нет — напиши 'нет данных по похожим тендерам'.\n"+
+    "7) verdict — стоит ли участвовать (выгода есть/нет и почему).";
+
+  try{
+    var r=await fetch(BACKEND_URL+"/api/claude",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1200,
+        system:"Ты выводишь ТОЛЬКО валидный JSON-объект, начиная сразу с { без вступлений.",
+        messages:[{role:"user",content:calcPrompt}]})
+    });
+    var data=await r.json();
+    if(data.error) throw new Error(data.error.message||"API error");
+    var txt=""; if(data.content) data.content.forEach(function(x){ if(x.type==="text") txt+=x.text; });
+    var calc=extractJSON(txt);
+    if(!calc) throw new Error("Не удалось рассчитать");
+    // Сохраняем расчёт в результат
+    mState.result.calculation=calc;
+    mState.calcDone=true;
+    // Списываем искру
+    u.credits=(u.credits||0)-COST_CALC; DB.saveUser(cur.email,u); renderCrDisplay();
+  }catch(e){ console.error("UMMA calc error:",e); mState.calcError="Ошибка расчёта: "+e.message; }
+  finally{ mState.calcLoading=false; mState.calcStep=""; renderMode(); }
+}
+
+// ===================== РЕЖИМ "РАСЧЁТ" (отдельная карта) =====================
+async function doCalcMode(){
+  var cur=DB.getCurrentUser(); var u=DB.getUser(cur.email);
+  if(!u||(u.credits||0)<COST_CALC){ showBuyCredits(); return; }
+  var b=parseInt(mState.calcBudget)||0;
+  if(b<=0){ mState.error="Введите общую сумму тендера"; renderMode(); return; }
+  if(!mState.calcName){ mState.error="Введите наименование"; renderMode(); return; }
+
+  mState.error=""; mState.loading=true; mState.step="Ищу похожие тендеры..."; renderMode();
+
+  var ct=mState.calcType||"goods";
+  var userCost=parseInt(mState.calcCost)||0;
+  var name=mState.calcName;
+
+  // 1) Данные госзакупок
+  var gzText="нет данных"; var gzData=null; var realWins=null;
+  try{
+    var q=encodeURIComponent(name.slice(0,40));
+    var gr=await fetch(BACKEND_URL+"/api/goszakup/search?q="+q);
+    if(gr.ok) gzData=await gr.json();
+    if(gzData&&gzData.stats&&gzData.stats.count>0){
+      var st=gzData.stats;
+      gzText="Похожих тендеров: "+st.count+". Средняя сумма: "+fmt(st.avg)+" тг, мин: "+fmt(st.min)+" тг, макс: "+fmt(st.max)+" тг, медиана: "+fmt(st.median)+" тг.";
+      if(st.unit&&st.unit.median>0){
+        gzText+=" Плановая цена за штуку: медиана "+fmt(st.unit.median)+" тг/шт.";
+      }
+    } else if(gzData&&gzData.lots&&gzData.lots.length){
+      var amounts=gzData.lots.map(function(l){return l.amount;}).filter(function(a){return a>0;});
+      if(amounts.length) gzText="Найдено "+amounts.length+" похожих тендеров. Суммы: "+amounts.slice(0,10).join(", ")+" тг";
+    }
+  }catch(e){ console.log("Госзакупки:",e.message); }
+
+  // РЕАЛЬНЫЕ ЦЕНЫ ПОБЕД за штуку (главное для правильной цены!)
+  try{
+    var rw=await fetch(BACKEND_URL+"/api/goszakup/realwins?q="+encodeURIComponent(name.slice(0,40)));
+    if(rw.ok){
+      realWins=await rw.json();
+      if(realWins&&realWins.stats&&realWins.stats.count>0){
+        var rs=realWins.stats;
+        gzText+=" ★ Все цены побед: медиана "+fmt(rs.medianUnit)+" тг/шт, мин "+fmt(rs.minUnit)+", макс "+fmt(rs.maxUnit)+", по "+rs.count+" договорам.";
+      }
+    }
+  }catch(e){ console.log("Реальные победы:",e.message); }
+
+  // ✨ ОТБОР ПОХОЖИХ побед — умный текстовый фильтр (быстро, надёжно, бесплатно)
+  var similarWins = null;
+  if(realWins && realWins.wins && realWins.wins.length >= 3){
+    try{
+      var stopWords = ['товар','товары','прочие','прочих','прочее','один','одной','штука','штук','штуки','шт','года','каждой','инвентарь','приобретение','хозяйственные','санитарно','гигиенические','медицинских','медицинские','медикаментов','мягкого','прочего','прочих'];
+      var emptyDescPatterns = [/^товар[ыа]?$/i, /^прочи[ехй]/i, /^приобретение/i, /^хозяйственны[ехй]/i, /^санитарно/i, /^гигиеническ/i, /^медицинск/i, /^медикамент/i, /мягкого инвентаря/i];
+      function isMeaningful(desc){
+        if(!desc || desc.length < 4) return false;
+        var d = desc.trim();
+        for(var i=0; i<emptyDescPatterns.length; i++){ if(emptyDescPatterns[i].test(d)) return false; }
+        return true;
+      }
+      // ===== ПАРСЕР ХАРАКТЕРИСТИК ТЗ =====
+      // ТЗ может быть коротким "USB 256GB Type-C Netac" или длинным "Учреждение приобретает USB-флешку с памятью 256 ГБ..."
+      // Извлекаем КОНКРЕТНЫЕ характеристики (числа+единицы, бренды, типы), игнорируя воду
+      function extractSpecs(text){
+        var specs = []; // массив строк-характеристик (lowercase)
+        var t = (text||"").toLowerCase();
+        // 1) Числа с единицами: 256ГБ, 1.5 кВт, 30 мбит, 50 мл, 1000 шт, 2.4 ГГц
+        var numUnitRe = /(\d+(?:[.,]\d+)?)\s*(гб|gb|мб|mb|тб|tb|кб|kb|мбит|mbit|гбит|gbit|кбит|kbit|вт|w|квт|kw|мвт|мл|ml|л|l|кг|kg|г\b|g\b|мм|mm|см|cm|м\b|m\b|гц|hz|кгц|мгц|ггц|ма|ah|вольт|v\b|шт|штук|pcs)/g;
+        var m;
+        while((m = numUnitRe.exec(t)) !== null){
+          specs.push(m[1].replace(",",".") + m[2]); // "256гб"
+          specs.push(m[2]); // "гб"
+        }
+        // 2) Бренды (с большой буквы в оригинальном тексте) — берём из оригинала
+        var origText = text||"";
+        var brandRe = /\b([A-Z][a-zA-Z]{2,15})\b/g;
+        var brandStop = ["The","For","And","With","From","This","That","Type","Class","Model","Item","Pcs","Unit","Mbit","Gbit"];
+        while((m = brandRe.exec(origText)) !== null){
+          if(brandStop.indexOf(m[1]) < 0) specs.push(m[1].toLowerCase());
+        }
+        // 3) Технические термины (типы разъёмов, материалы, ключевые признаки)
+        var techTerms = ["usb","type-a","type-c","typec","typea","type a","type c","hdmi","vga","ethernet","wifi","bluetooth",
+                         "металл","металлический","пластик","пластиковый","алюмин","железо","стекло","резин","кожа","нетканый","полиэтилен","картон","бумаг",
+                         "одноразов","многоразов","перезаряжаем","сменный","профессиональн","детский","взрослый","мужской","женский","медицинский","строительный",
+                         "ультрафиолет","инфракрасн","светодиодн","лазерн","солнечн",
+                         "глянцев","матов","прозрачн","цветн","чёрн","черн","бел","красн","зелён","зелен","син","жёлт","желт","сер","коричн","оранжев",
+                         "ssd","hdd","ddr","ddr3","ddr4","ddr5","sata","nvme","m.2","pci-e","pcie",
+                         "android","ios","windows","macos","linux",
+                         "литий","ионн","аккумулятор","батарея","зарядк",
+                         "автомат","ручн","электрическ","механическ","пневматическ","гидравлическ"];
+        techTerms.forEach(function(term){ if(t.indexOf(term) >= 0) specs.push(term); });
+        // 4) Слова от 4 букв из названия товара (главные)
+        var stopWords = ['товар','товары','прочие','прочих','прочее','один','одной','штука','штук','штуки','года','каждой','инвентарь','приобретение','хозяйственные','санитарно','гигиенические','медицинских','медицинские','медикаментов','мягкого','прочего','государственн','учреждение','учреждения','аппарат','коммунальн','республиканск','соответствии','требованиями','необходимост','требуется','имеется','согласно','следующих','согласован','соответств','осуществл','обеспечив','предоставлен','предусмотрен'];
+        var nameWords = name.toLowerCase().replace(/[^a-zа-яё0-9 ]/gi," ").split(/\s+/).filter(function(w){ return w.length >= 4 && stopWords.indexOf(w) < 0; });
+        nameWords.forEach(function(w){ specs.push(w.length>5 ? w.slice(0,5) : w); });
+        // 5) Уникализация
+        var uniq = [];
+        specs.forEach(function(s){ if(s && uniq.indexOf(s) < 0) uniq.push(s); });
+        return uniq;
+      }
+
+      var tzText = name + " " + (mState.lotInfo || "");
+      var specs = extractSpecs(tzText);
+      var mainStem = name.toLowerCase().replace(/[^а-яёa-z]/gi,"").slice(0,5);
+      console.log("UMMA specs:", specs);
+
+      if(specs.length > 0){
+        // Фильтруем победы — по совпадению характеристик. Подсчитываем "очки" совпадения.
+        var scored = realWins.wins.map(function(w){
+          var txt = ((w.description||"") + " " + (w.lotDescription||"") + " " + (w.lotName||"")).toLowerCase();
+          var hits = 0;
+          var mainHit = false;
+          // главное слово (название товара) обязательно или сильно увеличивает очки
+          if(mainStem && txt.indexOf(mainStem) >= 0){ hits += 2; mainHit = true; }
+          // совпадение по характеристикам
+          specs.forEach(function(s){ if(s && s.length >= 2 && txt.indexOf(s) >= 0) hits++; });
+          return {win: w, hits: hits, mainHit: mainHit};
+        });
+
+        // Отбираем только те, у кого совпало 2+ характеристики (или главное слово + 1)
+        var picked = scored.filter(function(x){ return x.hits >= 2; })
+                           .sort(function(a,b){ return b.hits - a.hits; })
+                           .map(function(x){ return x.win; });
+
+        // Если совсем мало (<2) — расслабляем: берём те, у кого только главное совпало
+        if(picked.length < 2){
+          picked = scored.filter(function(x){ return x.mainHit && x.hits >= 1; })
+                         .map(function(x){ return x.win; });
+        }
+
+        if(picked.length >= 2){
+          var pricesSim = picked.map(function(w){return w.unitPrice;}).sort(function(a,b){return a-b;});
+          var medSim0 = pricesSim[Math.floor(pricesSim.length/2)];
+          // Отбрасываем мусорные выбросы вниз (меньше 20% медианы — это попавший хлам типа стаканчика за 3тг)
+          var cleanSim = pricesSim.filter(function(p){ return p >= medSim0*0.2; });
+          if(cleanSim.length < 2) cleanSim = pricesSim;
+          var sumSim = cleanSim.reduce(function(a,b){return a+b;},0);
+          var p25 = cleanSim[Math.floor(cleanSim.length*0.25)]; // нижняя четверть (без мусора)
+          similarWins = {
+            count: picked.length,
+            avgUnit: Math.round(sumSim/cleanSim.length*100)/100,
+            minUnit: cleanSim[0],
+            p25Unit: p25,
+            maxUnit: cleanSim[cleanSim.length-1],
+            medianUnit: cleanSim[Math.floor(cleanSim.length/2)],
+            wins: picked,
+            reason: "Характеристики из ТЗ: " + specs.slice(0,8).join(", ")
+          };
+          gzText += " 🎯 ПОХОЖИЕ по ТЗ ("+picked.length+" из "+realWins.wins.length+"): медиана "+similarWins.medianUnit+" тг/шт, мин "+similarWins.minUnit+", макс "+similarWins.maxUnit;
+        }
+      }
+    }catch(e){ console.log("Отбор похожих:",e.message); }
+  }
+
+  // ✨ ВАРИАНТ Б: ЛУЧШИЙ ОБРАЗЕЦ-ПОБЕДИТЕЛЬ — ИИ выбирает ОДИН лот наиболее похожий на ТЗ
+  var bestMatch = null;
+  if(false && similarWins && similarWins.wins.length >= 2 && mState.lotInfo && mState.lotInfo.length > 30){
+    try{
+      mState.step="Ищу лучший образец-победитель..."; renderMode();
+      var candidates = similarWins.wins.slice(0, 15).map(function(w, i){
+        return {
+          id: i,
+          price: w.unitPrice,
+          qty: w.quantity,
+          desc: (w.description||"").slice(0,150),
+          lotDesc: (w.lotDescription||"").slice(0,80),
+          supplier: (w.supplier||"").slice(0,40),
+          customer: (w.customer||"").slice(0,80)
+        };
+      });
+      var matchPrompt = "Юзер хочет участвовать в тендере. Найди в списке прошлых побед ОДИН тендер с ТЗ максимально похожим на ТЗ юзера.\n\n" +
+        "ТЗ ЮЗЕРА: " + name + ". " + mState.lotInfo.slice(0, 800) + "\n\n" +
+        "ПРОШЛЫЕ ПОБЕДЫ:\n" + JSON.stringify(candidates) + "\n\n" +
+        "Задача: выбери ОДИН id (победу) которая БОЛЬШЕ ВСЕХ похожа на ТЗ юзера по характеристикам товара (тип, материал, объём, бренд, назначение). НЕ выбирай выбросы по цене.\n" +
+        "Верни ТОЛЬКО JSON: {\"bestId\":N,\"reason\":\"чем похожа\",\"confidence\":\"высокая/средняя/низкая\"}";
+      var mRes = await fetch(BACKEND_URL+"/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-opus-4-5",max_tokens:500,messages:[{role:"user",content:matchPrompt}]})});
+      if(mRes.ok){
+        var mData = await mRes.json();
+        var mTxt = mData.content && mData.content[0] && mData.content[0].text ? mData.content[0].text : "";
+        var mParsed = extractJSON(mTxt);
+        if(mParsed && typeof mParsed.bestId === "number" && candidates[mParsed.bestId]){
+          var bestRaw = similarWins.wins[mParsed.bestId];
+          bestMatch = {
+            unitPrice: bestRaw.unitPrice,
+            quantity: bestRaw.quantity,
+            description: bestRaw.description,
+            lotDescription: bestRaw.lotDescription,
+            supplier: bestRaw.supplier,
+            customer: bestRaw.customer,
+            reason: mParsed.reason || "",
+            confidence: mParsed.confidence || "средняя"
+          };
+          gzText += " ⭐ ОБРАЗЕЦ-ПОБЕДИТЕЛЬ: "+bestMatch.unitPrice+" тг/шт ("+bestMatch.supplier+") — "+bestMatch.reason;
+        }
+      }
+    }catch(e){ console.log("Поиск образца:",e.message); }
+  }
+
+  // ============ ✨ ОПРОС МОЗГА UMMA (44 551 реальных побед) ============
+  var brainResult = null;
+  if(b > 0){
+    try{
+      mState.step="🧠 Анализирую мозг UMMA (44 551 побед)..."; renderMode();
+      var brainBody = {
+        tz: (mState.lotInfo||"").slice(0, 2000),
+        name: name,
+        budget: b,
+        qty: parseInt(mState.calcQty)||1,
+        competitors: parseInt(mState.calcCompetitors)||0,
+        type: ct,
+        cost: parseFloat(userCost)||0
+      };
+      var br = await fetch(BACKEND_URL+"/api/brain/predict", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify(brainBody)
+      });
+      if(br.ok){
+        var bdata = await br.json();
+        if(bdata && bdata.ok && bdata.recommendation && bdata.similar >= 3){
+          brainResult = bdata;
+          gzText += " 🧠 МОЗГ UMMA: найдено "+bdata.similar+" похожих побед, медиана "+bdata.stats.median+" тг/шт, рекомендую "+bdata.recommendation.unitPrice+" тг/шт";
+        }
+      }
+    }catch(e){ console.log("brain/predict:", e.message); }
+  }
+
+  mState.step="Считаю победную цену..."; renderMode();
+
+  // 2) Запрос к Claude
+  var sceneInfo="Тип: "+(ct==="goods"?"товар":ct==="works"?"работа":"услуга")+"\nНаименование: "+name+"\nБюджет тендера: "+b+" тг";
+  if(userCost>0) sceneInfo+="\nСебестоимость (указал пользователь): "+userCost+" тг";
+  if(mState.calcLot) sceneInfo+="\nНомер лота: "+mState.calcLot;
+  if(mState.calcBin) sceneInfo+="\nБИН поставщика: "+mState.calcBin;
+  if(ct==="goods"&&mState.calcQty) sceneInfo+="\nКоличество: "+mState.calcQty+" шт";
+  if((ct==="works"||ct==="services")&&mState.calcVolume) sceneInfo+="\nОбъём: "+mState.calcVolume;
+  if(mState.calcCompetitors) sceneInfo+="\nУчастников: "+mState.calcCompetitors;
+  if(mState.lotInfo&&mState.lotInfo!=="[PDF загружен]") sceneInfo+="\nОписание/ТЗ: "+mState.lotInfo.slice(0,1500);
+  if(mState.fileData&&mState.fileData.type==="excel") sceneInfo+="\nСмета:\n"+mState.fileData.text.slice(0,2000);
+
+  var dumpPct = ct==="works" ? 2 : 10; // порог демпинга по умолчанию (СМР 2%, прочее 10%)
+  var dumpInfo = ct==="works" ? "СМР 2%, ремонт зданий 20%, ремонт/содержание дорог 5%, прочие работы 10%" : "10% (товары и услуги)";
+  var nComp = parseInt(mState.calcCompetitors)||0;
+  var calcPrompt="Ты эксперт по госзакупкам Казахстана. Рассчитай ОДНУ цену, которая ВЫИГРАЕТ тендер, и оцени риск демпинга. Верни ТОЛЬКО JSON (без вступлений):\n"+
+    "{\"tenderBudget\":"+b+",\"costEstimate\":"+(userCost||0)+","+
+    "\"winPrice\":0,\"unitPrice\":0,\"winDrop\":0,\"winProfit\":0,\"winChance\":\"высокий/средний/низкий\","+
+    "\"isDumping\":false,\"dumpThresholdPct\":"+dumpPct+",\"antiDumpingSum\":0,\"dumpingNote\":\"\","+
+    "\"isWorthIt\":true,\"verdict\":\"стоит ли участвовать и почему\","+
+    "\"priceNote\":\"почему именно эта цена выиграет\","+
+    "\"marketAnalysis\":\"анализ похожих тендеров\",\"recommendations\":[\"совет\"]}\n\n"+
+    "ДАННЫЕ ТЕНДЕРА:\n"+sceneInfo+"\n\n"+
+    "РЕАЛЬНЫЕ ПОХОЖИЕ ТЕНДЕРЫ ИЗ ГОСЗАКУПОК РК: "+gzText+"\n\n"+
+    "ПРАВИЛА (Казахстан 2026):\n"+
+    "Победитель = НАИМЕНЬШАЯ цена. ПОРОГ ДЕМПИНГА: "+dumpInfo+". Снижение БОЛЬШЕ порога = демпинг.\n"+
+    "При демпинге поставщик вносит АНТИДЕМПИНГОВУЮ СУММУ (дополнительно к обеспечению договора). Это ВОЗВРАТНЫЕ деньги — замораживаются и возвращаются в течение 5 рабочих дней ПОСЛЕ полного исполнения договора (поставки товара). Размер антидемпинговой суммы ≈ разница между пороговой ценой и твоей демпинговой ценой.\n\n"+
+    "1) costEstimate: "+(userCost>0?("себестоимость указана: "+userCost+" тг, используй ровно её."):("не указана — оцени ~55-65% бюджета."))+" Цена НИКОГДА не ниже себестоимости.\n"+
+    "2) winPrice — ОДНА цена, которая реально ВЫИГРАЕТ. ГЛАВНАЯ ЛОГИКА (как ставят опытные тендерщики):\n"+
+    "   - Основной ориентир: ТИПИЧНАЯ ЦЕНА ПОБЕДЫ (медиана реальных побед или цена нескольких победителей рядом). НЕ выбросный минимум!\n"+
+    "   - ПОСТАВЬ ЦЕНУ ЧУТЬ НИЖЕ медианы — на 1-3%. Цель: обойти типичного победителя на копейки, а не на 25%. Пример: медиана побед 64 тг/шт, типичные победы 47-64 тг/шт → ставь 46.5 тг/шт (чуть ниже типичной 47). НЕ ставь 35 тг/шт — это убыток прибыли.\n"+
+    "   - ПРОВЕРЬ АДЕКВАТНОСТЬ МИНИМУМА: если минимум в 5+ раз ниже медианы — это ВЫБРОС/мусор (стаканчик за 3 тг попал в бритвы). НЕ ориентируйся на такой минимум.\n"+
+    "   - Если минимум адекватный и близок к медиане (в пределах 30-40%) — можно его использовать как нижнюю границу.\n"+
+    "   - ЦЕНУ ЗА ШТУКУ СТАВЬ С ДЕСЯТЫМИ/СОТЫМИ: 46.5, 63.7, 179.5 — не круглую.\n"+
+    "   - winPrice = unitPrice × количество.\n"+
+    "   - АБСОЛЮТНЫЙ МИНИМУМ: winPrice НЕ ниже costEstimate. Лучше отказаться от тендера, чем убыток.\n"+
+    "   - ВАЖНО: не опускайся слишком низко без причины! Если можешь выиграть за 46.5, не ставь 35. Это потеря прибыли.\n"+
+    "   - Конкуренты: "+(nComp>0?(nComp+" участников. "+(nComp>=30?"Очень много — бери чуть ниже медианы (на 2-3%), не больше.":nComp>=10?"Много — медиана минус 1-2%.":nComp>=3?"Средняя конкуренция — медиана минус 0.5-1%.":"Мало — медиана минус 0.3-0.5%.")):("число не указано — медиана минус 1%."))+"\n"+
+    "3) winDrop = % снижения от бюджета = (бюджет - winPrice)/бюджет*100.\n"+
+    "4) ДЕМПИНГ: если winDrop > "+dumpPct+" (порог) — это демпинг: isDumping=true. Иначе false.\n"+
+    "   - Если демпинг: antiDumpingSum = сумма, на которую winPrice ниже пороговой цены (пороговая цена = бюджет*(1-"+dumpPct+"/100)). Это возвратное обеспечение.\n"+
+    "   - dumpingNote: если демпинг — объясни: 'Цена в демпинге. Нужно внести антидемпинговую сумму ~[antiDumpingSum] тг. Это возвратные деньги — вернут в течение 5 раб. дней после поставки товара, но они заморожены на время исполнения договора.' Если НЕ демпинг — 'Цена без демпинга, дополнительное обеспечение не требуется.'\n"+
+    "5) winProfit = winPrice - costEstimate. winChance — шанс победы.\n"+
+    "6) priceNote — кратко: почему эта цена выиграет (с опорой на реальные цены похожих тендеров).\n"+
+    "7) marketAnalysis — анализ реальных похожих тендеров (сколько, суммы, вывод). Нет данных — 'нет данных по похожим, расчёт по правилам демпинга'.\n"+
+    "8) verdict — стоит ли участвовать. isWorthIt=false если прибыль мала/отрицательна. recommendations — 2-3 совета.";
+
+  try{
+    var calc={tenderBudget:b, costEstimate:(userCost||0), dumpThresholdPct:(ct==="works"?2:10)};
+
+    // Собираем победы для ИИ
+    var winsForAI=[];
+    var winsSource=similarWins&&similarWins.wins&&similarWins.wins.length>0?similarWins.wins:(realWins&&realWins.wins?realWins.wins:[]);
+    if(winsSource.length>0){
+      winsForAI=winsSource.slice(0,15).map(function(w,i){
+        var desc=(w.description||w.lotDescription||"").slice(0,40);
+        return (i+1)+") "+w.unitPrice+"тг/шт × "+(w.quantity||"?")+"шт"+(desc?" ("+desc+")":"");
+      });
+    }
+
+    // Haiku ~$0.01: ИИ сам смотрит на победы и выводит 3 цены
+    if(winsForAI.length>=3){
+      mState.step="🧠 ИИ анализирует реальные победы..."; renderMode();
+      var costUnit=Math.round(userCost>0?(userCost/qty>1?userCost/qty:userCost):0);
+      var budUnit=Math.round(qty>0?b/qty:b);
+      var aiSchema='{"green":0,"yellow":0,"red":0,"reason":"..."}';
+      var winsText = winsForAI.join("\n");
+      // Статистика побед для ИИ
+      var stMin=0, stMed=0, stMax=0, stCount=winsSource.length;
+      if(winsSource.length>0){
+        var sp=winsSource.map(function(w){return w.unitPrice;}).filter(function(p){return p>0;}).sort(function(a,b){return a-b;});
+        if(sp.length>0){ stMin=sp[0]; stMax=sp[sp.length-1]; stMed=sp[Math.floor(sp.length/2)]; }
+      }
+      // Порог демпинга
+      var dumpPct = ct==="works"?2:10;
+      var minAllowed = costUnit>0 ? Math.round(costUnit*1.2) : Math.round(stMin*0.8);
+      var aiPrompt = "Ты эксперт по госзакупкам Казахстана с 10-летним опытом. Определи выигрышную цену для тендера, анализируя реальные победы."+
+        "\n\n=== РЕАЛЬНЫЕ ПОБЕДЫ по '"+name+"' (база госзакупок РК, "+stCount+" шт) ==="+
+        "\n"+winsText+
+        "\n\n=== СТАТИСТИКА ПОБЕД ==="+
+        "\nМинимум: "+stMin+" тг/шт | Медиана: "+stMed+" тг/шт | Максимум: "+stMax+" тг/шт"+
+        "\n\n=== ВАШ ТЕНДЕР ==="+
+        "\nБюджет (план заказчика): "+budUnit+" тг/шт"+
+        "\nКоличество: "+qty+" шт"+
+        "\nУчастников (конкурентов): "+nComp+
+        (costUnit>0?"\nВаша себестоимость: "+costUnit+" тг/шт (минимальная цена с маржой 20% = "+minAllowed+" тг/шт)":"")+
+        "\nПорог демпинга: снижение больше "+dumpPct+"% от бюджета требует антидемпинговый депозит"+
+        "\n\n=== КАК ДУМАТЬ ==="+
+        "\n1. Раздели победы по сегментам: дешёвые массовые (большие объёмы) vs дорогие/спец (малые объёмы, военные). Бери сегмент похожий на ВАШ тендер по количеству."+
+        "\n2. Чем больше участников — тем ниже победная цена (конкуренция сбивает к минимуму сегмента)."+
+        "\n3. При "+nComp+" участниках конкуренция "+(nComp>=30?"ОЧЕНЬ высокая — цена близко к минимуму":nComp>=10?"высокая — цена ниже медианы":"низкая — цена у медианы или выше")+"."+
+        "\n4. Цена НИКОГДА не ниже "+(costUnit>0?minAllowed+" тг/шт (себес+20%)":"минимума реальных побед")+" и не выше бюджета "+budUnit+" тг/шт."+
+        "\n\n=== ДАЙ ТРИ ЦЕНЫ ЗА ШТУКУ (с копейками, например 43.70) ==="+
+        "\ngreen = мало конкурентов (2-5 уч), можно взять больше прибыли"+
+        "\nyellow = ОПТИМАЛЬНАЯ для "+nComp+" участников — самая реалистичная победная цена"+
+        "\nred = агрессивная (много конкурентов), минимум прибыли но не убыток"+
+        "\nВ reason кратко объясни логику (какой сегмент взял, почему такая цена)."+
+        "\n\nТОЛЬКО JSON: "+aiSchema;
+      try{
+        // Пробуем Haiku (дёшево ~$0.01), при ошибке — Sonnet
+        var aiModel="claude-haiku-4-5-20251001";
+        var aiR=await fetch(BACKEND_URL+"/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:aiModel,max_tokens:350,system:"Отвечай ТОЛЬКО валидным JSON без лишнего текста.",messages:[{role:"user",content:aiPrompt}]})});
+        var aiD=await aiR.json();
+        // Если Haiku не прошёл — пробуем Sonnet
+        if(aiD.error){
+          console.log("UMMA Haiku ошибка, пробую Sonnet:", aiD.error.message);
+          aiModel="claude-sonnet-4-6";
+          var aiR2=await fetch(BACKEND_URL+"/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:aiModel,max_tokens:350,system:"Отвечай ТОЛЬКО валидным JSON без лишнего текста.",messages:[{role:"user",content:aiPrompt}]})});
+          aiD=await aiR2.json();
+        }
+        var aiTxt=aiD.content&&aiD.content[0]?aiD.content[0].text:"";
+        var aiP=extractJSON(aiTxt);
+        // Санитайзер: цена не может быть выше бюджета/шт и не ниже пола
+        function sanAI(p){
+          if(!p||p<=0) return 0;
+          if(budgetPerUnit>0&&p>budgetPerUnit*0.99) return 0;
+          if(p<floorUnit) return floorUnit;
+          return Math.round(p*100)/100;
+        }
+        var yAI=sanAI(aiP&&aiP.yellow);
+        var gAI=sanAI(aiP&&aiP.green);
+        var rAI=sanAI(aiP&&aiP.red);
+        if(yAI>0){
+          // green: если ИИ дал адекватный — берём, иначе строим от yellow
+          if(!gAI||gAI<=yAI) gAI=Math.min(Math.round(yAI*1.15*100)/100, budgetPerUnit>0?Math.round(budgetPerUnit*0.95*100)/100:yAI*1.2);
+          // red: чуть ниже yellow, но не ровное число (с копейками)
+          if(!rAI||rAI>=yAI) rAI=Math.max(Math.round((yAI*0.96+0.3)*100)/100, floorUnit);
+          aiP.green=gAI; aiP.yellow=yAI; aiP.red=rAI;
+          calc._aiTiers=aiP;
+          console.log("UMMA ИИ-цены ("+aiModel+"):",aiP);
+        } else {
+          console.log("UMMA ИИ дал нереальные цены (выше бюджета?), используем формулу. yellow=",aiP&&aiP.yellow,"budget/шт=",Math.round(budgetPerUnit));
+        }
+      }catch(aiErr){ console.log("AI tier error:",aiErr.message); }
+    }
+
+    // ============ УМНАЯ ФОРМУЛА (smartTenderPrice + реальные победы) ============
+    // ГЛАВНАЯ ИДЕЯ: если есть реальные победы — они и есть рыночная цена. Бюджет вторичен.
+    // Если реальных данных нет — формула P = max(C × (1+m), B × (1-d))
+    var qty=parseInt(mState.calcQty)||1;
+    var nComp=parseInt(mState.calcCompetitors)||3;
+    var budget=parseFloat(b)||0;          // ОБЩАЯ сумма тендера
+    var cost=parseFloat(userCost)||0;     // себестоимость (в идеале за штуку)
+    var minMargin = 0.10;
+    var costEstimated = false;
+
+    // budget — это ОБЩАЯ сумма. Бюджет за штуку:
+    var budgetPerUnit = qty>0 ? budget/qty : budget;
+
+    // АВТО-ФИКС себестоимости: поле просит за штуку, но юзер часто вводит за ВСЁ.
+    // Если cost больше бюджета-за-штуку в разы — значит введена полная сумма, делим на qty.
+    if(cost > 0 && budgetPerUnit > 0 && cost > budgetPerUnit * 1.5 && qty > 1){
+      cost = cost / qty; // привели к цене за штуку
+      costEstimated = true;
+    }
+    // Себес за штуку не может быть выше бюджета-за-штуку (иначе тендер убыточен в принципе) — подстраховка
+    var costPerUnit = cost;
+    // Пол за штуку
+    var minUnit = costPerUnit > 0 ? costPerUnit * (1 + minMargin) : 0;
+    var minPrice = minUnit; // (в формулах ниже используется как ЗА ШТУКУ, домножается на qty)
+
+    var finalPrice = 0;
+    var dropSource = "";
+    var drop = 0;
+    var refUnitPrice = 0; // ориентир цена за штуку из реальных данных
+
+    // ===== ШАГ 1: РЫНОЧНЫЙ ОРИЕНТИР ЗА ШТУКУ =====
+    // ПРИОРИТЕТ: similarWins (отфильтровано по ТЗ — самое точное) > мозг (если адекватен) > realWins
+    var simMed = (similarWins && similarWins.medianUnit>0) ? similarWins.medianUnit : 0;
+    var brainMed = (brainResult && brainResult.stats && brainResult.stats.median>0) ? brainResult.stats.median : 0;
+    var allMed = (realWins && realWins.stats && realWins.stats.medianUnit>0) ? realWins.stats.medianUnit : 0;
+
+    // 1) similar по ТЗ — главный ориентир
+    if(simMed > 0){
+      refUnitPrice = simMed;
+      dropSource = "по похожим победам ТЗ (медиана "+simMed+" тг/шт, "+similarWins.count+" побед)";
+    }
+    // 2) мозг — только если адекватен (не сильно выше similar и не выше бюджета-за-штуку)
+    else if(brainMed > 0 && (budgetPerUnit<=0 || brainMed <= budgetPerUnit*1.2)){
+      refUnitPrice = brainMed;
+      dropSource = "по мозгу UMMA (медиана "+brainMed+" тг/шт)";
+    }
+    // 3) все победы по слову
+    else if(allMed > 0){
+      refUnitPrice = allMed;
+      dropSource = "по медиане побед ("+allMed+" тг/шт)";
+    }
+    // 4) если мозг был, но завышен — всё равно лучше similar/all чем бюджет
+    else if(brainMed > 0){
+      refUnitPrice = brainMed;
+      dropSource = "по мозгу UMMA (медиана "+brainMed+" тг/шт)";
+    }
+    // Финальная защита: ориентир не может быть выше бюджета-за-штуку (победа не дороже плана)
+    if(refUnitPrice > 0 && budgetPerUnit > 0 && refUnitPrice > budgetPerUnit){
+      refUnitPrice = budgetPerUnit;
+      dropSource += " (ограничено бюджетом-за-штуку "+Math.round(budgetPerUnit)+" тг)";
+    }
+    console.log("UMMA ориентир refUnitPrice=", refUnitPrice, "| similar:", simMed, "| brain:", brainMed, "| all:", allMed, "| бюджет/шт:", Math.round(budgetPerUnit));
+
+    // ===== ШАГ 2: считаем цену =====
+    if(refUnitPrice > 0 && qty > 0){
+      // ЕСТЬ реальные данные: цена = реальная медиана × количество, минус снижение на конкуренцию
+      var winCompDrop = 0.005; // 0.5% базово
+      if(nComp >= 3) winCompDrop = 0.01;
+      if(nComp >= 10) winCompDrop = 0.015;
+      if(nComp >= 30) winCompDrop = 0.025;
+      var targetUnit = refUnitPrice * (1 - winCompDrop);
+      var targetTotal = targetUnit * qty;
+      // Защита: не ниже (себестоимость+10%) ЗА ВСЁ количество
+      finalPrice = Math.max(targetTotal, minPrice * qty);
+      drop = budget > 0 ? Math.max(0, (budget - finalPrice) / budget) : 0;
+      dropSource += " минус "+(winCompDrop*100).toFixed(1)+"% на конкуренцию ("+nComp+" уч)";
+    } else {
+      // НЕТ реальных данных: лёгкое снижение от бюджета (НЕ обваливаем — много участников ≠ демпинг)
+      drop = 0.02;
+      if(nComp >= 3) drop = 0.03;
+      if(nComp >= 10) drop = 0.05;
+      if(nComp >= 30) drop = 0.07;
+      if(ct === "works") drop *= 0.7;
+      if(ct === "services") drop *= 0.85;
+      var targetPrice = budget * qty * (1 - drop);
+      finalPrice = Math.max(targetPrice, minPrice * qty);
+      dropSource = "нет данных в мозге — лёгкое снижение от бюджета ("+(drop*100).toFixed(1)+"%)";
+    }
+
+    // ===== ЖЁСТКИЕ ПОТОЛКИ =====
+    // ПОТОЛОК 1: цена НИКОГДА не выше бюджета тендера (это абсурд — поставить выше плана)
+    var budgetCap = budget > 0 ? budget * qty * 0.98 : finalPrice; // максимум 98% от бюджета (total)
+    var hitBudgetCap = false;
+    if(finalPrice > budgetCap && budgetCap > 0){
+      hitBudgetCap = true;
+      finalPrice = budgetCap;
+      dropSource += " (ограничено бюджетом: реальная рыночная цена выше бюджета этого тендера)";
+    }
+
+    // ПОТОЛОК 2: если цена ниже себестоимости — поднимаем (total)
+    if(finalPrice < minPrice * qty){
+      finalPrice = minPrice * qty;
+    }
+
+    // Округление и расчёт за штуку
+    var unitPrice = qty > 0 ? Math.round((finalPrice / qty) * 100) / 100 : finalPrice;
+    var winPriceTotal = Math.round(finalPrice);
+    var profit = Math.max(0, winPriceTotal - cost);
+    var marginPct = winPriceTotal > 0 ? ((profit / winPriceTotal) * 100).toFixed(1) : 0;
+
+    // Прибыль считаем корректно: cost — за штуку, умножаем на qty
+    profit = Math.max(0, winPriceTotal - cost*qty);
+    marginPct = winPriceTotal > 0 ? ((profit / winPriceTotal) * 100).toFixed(1) : 0;
+
+    calc.unitPrice = unitPrice;
+    calc.winPrice = winPriceTotal;
+    calc.winDrop = Math.round(drop * 100 * 10) / 10;
+    calc.winProfit = profit;
+    calc.marginPct = marginPct;
+
+    // ====== ТАБЛИЦА ЦЕН ПО УЧАСТНИКАМ ======
+    var baseUnit = refUnitPrice > 0 ? refUnitPrice : (budgetPerUnit>0 ? budgetPerUnit : 0);
+    var floorUnit = costPerUnit > 0 ? costPerUnit * 1.20 : (baseUnit * 0.4); // минимум 20% маржи
+    if(floorUnit > baseUnit && baseUnit > 0) floorUnit = baseUnit * 0.6;
+
+    // Нижняя граница — реальный минимум адекватных побед (без военных выбросов)
+    var lowMarket = 0;
+    var simMedForFloor = (similarWins && similarWins.medianUnit>0) ? similarWins.medianUnit : baseUnit;
+    if(similarWins && similarWins.wins && similarWins.wins.length>0){
+      var cleanPrices = similarWins.wins
+        .map(function(w){return w.unitPrice;})
+        .filter(function(p){ return p>0 && p >= simMedForFloor*0.15 && p <= simMedForFloor*2.5; })
+        .sort(function(a,b){return a-b;});
+      if(cleanPrices.length>0) lowMarket = cleanPrices[0];
+    }
+    if(!lowMarket && similarWins && similarWins.minUnit>0) lowMarket = similarWins.minUnit;
+    if(!lowMarket && realWins && realWins.stats && realWins.stats.minUnit>0) lowMarket = realWins.stats.minUnit;
+    if(!lowMarket) lowMarket = baseUnit * 0.5;
+    if(lowMarket < floorUnit) lowMarket = floorUnit;
+    if(lowMarket > baseUnit * 0.90 && baseUnit > 0) lowMarket = baseUnit * 0.90;
+    console.log("UMMA table: baseUnit=", baseUnit, "lowMarket=", lowMarket, "floor=", floorUnit);
+
+    // Функция цены для N участников
+    // При 1 уч → baseUnit (медиана), при 50+ → lowMarket (минимум рынка)
+    function priceForN(n){
+      var t;
+      if(n<=1) t=0.00;
+      else if(n<=2) t=0.05;
+      else if(n<=3) t=0.10;
+      else if(n<=5) t=0.18;
+      else if(n<=7) t=0.25;
+      else if(n<=10) t=0.35;
+      else if(n<=15) t=0.48;
+      else if(n<=20) t=0.58;
+      else if(n<=25) t=0.67;
+      else if(n<=30) t=0.75;
+      else if(n<=35) t=0.82;
+      else if(n<=40) t=0.88;
+      else if(n<=50) t=0.94;
+      else if(n<=60) t=0.97;
+      else t=1.00;
+      var raw = baseUnit - (baseUnit - lowMarket) * t;
+      if(raw < floorUnit) raw = floorUnit;
+      // Копейки — не круглая цена (тендерная тактика)
+      var dec = [0.3,0.5,0.7,0.2,0.8,0.4,0.6,0.1,0.9,0.15,0.55,0.75];
+      var u = Math.floor(raw) + dec[n % dec.length];
+      if(u < floorUnit) u = Math.ceil(floorUnit*10)/10;
+      u = Math.round(u*100)/100;
+      var tot = Math.round(u * qty);
+      var pr = Math.max(0, tot - costPerUnit*qty);
+      var mg = tot>0 ? ((pr/tot)*100).toFixed(1) : "0";
+      var drop = budgetPerUnit>0 ? (((budgetPerUnit-u)/budgetPerUnit)*100).toFixed(1) : "0";
+      return {n:n, unit:u, total:tot, profit:pr, margin:mg, drop:drop, atFloor:(u<=floorUnit+0.05)};
+    }
+
+    // Строки таблицы
+    var tablePoints = [1,2,3,5,7,10,15,20,25,30,35,40,44,50,60,70,80,100];
+    var tableRows = tablePoints.map(function(n){ return priceForN(n); });
+
+    calc._priceTable = {
+      rows: tableRows,
+      baseUnit: Math.round(baseUnit*100)/100,
+      lowMarket: Math.round(lowMarket*100)/100,
+      floorUnit: Math.round(floorUnit*100)/100,
+      nComp: nComp,
+      qty: qty
+    };
+
+    // Приоритет: ИИ-цены (если адекватны) → формула таблицы как резерв
+    var _aiT = calc._aiTiers;
+    var _aiOk = _aiT && _aiT.yellow>0 && _aiT.yellow<=budgetPerUnit*0.99 && _aiT.yellow>=floorUnit;
+    if(_aiOk){
+      // ИИ дал адекватную цену — используем yellow как основную
+      var _u2=Math.round(_aiT.yellow*100)/100;
+      calc.unitPrice = _u2;
+      calc.winPrice  = Math.round(_u2*qty);
+      calc.winProfit = Math.max(0, calc.winPrice - costPerUnit*qty);
+      calc.marginPct = calc.winPrice>0?((calc.winProfit/calc.winPrice)*100).toFixed(1):"0";
+      calc.winDrop   = budgetPerUnit>0?(((budgetPerUnit-_u2)/budgetPerUnit)*100).toFixed(1):"0";
+      // Обновляем таблицу на основе ИИ-цен
+      if(_aiT.green>0&&_aiT.green<=budgetPerUnit) calc._priceTable.rows.forEach(function(r){
+        if(r.n<=5) r.unit=Math.round(_aiT.green*100)/100;
+      });
+      if(_aiT.red>0&&_aiT.red>=floorUnit) calc._priceTable.rows.forEach(function(r){
+        if(r.n>=60) r.unit=Math.round(_aiT.red*100)/100;
+      });
+    } else {
+      // ИИ не ответил или дал бред — берём из формулы
+      var _mainRow = priceForN(nComp||3);
+      calc.unitPrice = _mainRow.unit;
+      calc.winPrice  = _mainRow.total;
+      calc.winProfit = _mainRow.profit;
+      calc.marginPct = _mainRow.margin;
+      calc.winDrop   = _mainRow.drop;
+    }
+    calc._priceComputedByCode = true;
+    calc._priceSource = dropSource;
+    calc._priceKind = bestMatch ? "bestMatch" : (similarWins ? "similarMedian" : (realWins?"allMedian":"formula"));
+    var _u = calc.unitPrice||0; var _w = calc.winPrice||0; var _pr = calc.winProfit||0;
+    calc.priceNote = "Цена: "+fmt(_w)+" тг ("+_u+" тг/шт). Прибыль "+fmt(_pr)+" тг.";
+    calc.winChance = nComp >= 30 ? "средний" : nComp >= 10 ? "высокий" : "очень высокий";
+    calc.isWorthIt = profit > 0;
+
+    if(!calc.verdict){
+      if(refUnitPrice > 0){
+        calc.verdict = "Цена "+unitPrice+" тг/шт чуть ниже типичной победы рынка ("+Math.round(refUnitPrice)+" тг/шт). Прибыль "+fmt(profit)+" тг ("+marginPct+"%). Хороший шанс выиграть.";
+      } else {
+        calc.verdict = "Цена "+unitPrice+" тг/шт. Прибыль "+fmt(profit)+" тг ("+marginPct+"%). Данных по похожим победам мало — ориентир по бюджету.";
+      }
+    }
+    if(profit <= 0){
+      calc.verdict = "⚠ При рыночной цене прибыль около нуля. Ваша себестоимость ("+fmt(cost)+" тг/шт) близка к цене победы. Участвовать рискованно.";
+      calc.isWorthIt = false;
+    }
+    // Демпинг: считаем локально
+    var thr = calc.dumpThresholdPct/100;
+    var thresholdPrice = budget * (1 - thr);
+    if(winPriceTotal < thresholdPrice && budget > 0){
+      calc.isDumping = true;
+      calc.antiDumpingSum = Math.round(thresholdPrice - winPriceTotal);
+      calc.dumpingNote = "Цена в демпинге (снижение больше "+calc.dumpThresholdPct+"%). Нужно внести антидемпинговую сумму ~"+fmt(calc.antiDumpingSum)+" тг — это возвратные деньги, вернут в течение 5 раб. дней после поставки.";
+    } else {
+      calc.isDumping = false;
+      calc.dumpingNote = "Цена без демпинга — дополнительное обеспечение не требуется.";
+    }
+    // Анализ рынка локально
+    if(refUnitPrice > 0){
+      calc.marketAnalysis = "По реальным похожим победам рыночная цена около "+Math.round(refUnitPrice)+" тг/шт. Рекомендуемая цена "+unitPrice+" тг/шт поставлена чуть ниже, чтобы обойти типичного победителя и сохранить прибыль.";
+    } else {
+      calc.marketAnalysis = "Нет достаточных данных по похожим победам — расчёт по бюджету и порогу демпинга. Залейте больше тендеров в мозг для точности.";
+    }
+    calc.recommendations = ["Проверьте свою реальную себестоимость с доставкой перед подачей","Цена за штуку с копейками ("+unitPrice+") — так обходят конкурентов на торгах","Смотрите блок реальных побед ниже — это фактические цены рынка"];
+    // ============ КОНЕЦ УМНОЙ ФОРМУЛЫ ============
+
+    calc._gzData=gzData;
+    calc._realWins=realWins;
+    calc._similarWins=similarWins;
+    calc._bestMatch=bestMatch;
+    calc._brainResult=brainResult;  // 🧠 мозг UMMA
+    mState.result=calc; mState.screen="result";
+    u.credits=(u.credits||0)-COST_CALC; DB.saveUser(cur.email,u); renderCrDisplay();
+    DB.addHistory(cur.email,{id:Date.now(),mode:"calc",lot:mState.calcLot||"",type:name,date:new Date().toISOString()});
+  }catch(e){ console.error("UMMA calcmode error:",e); mState.error="Ошибка: "+e.message; }
+  finally{ mState.loading=false; mState.step=""; renderMode(); }
+}
+
+// Показ результата режима "Расчёт"
+function renderCalcResult(){
+  var wrap=dv("rp"); var C=mState.result||{};
+  var back=mk("button",{class:"bb"},"← Новый расчёт"); back.onclick=function(){ mState.screen="form"; mState.result=null; renderMode(); }; wrap.appendChild(back);
+  wrap.appendChild(dv("fht","📊 "+(mState.calcName||"Расчёт")));
+
+  var isW=C.isWorthIt;
+  // Вердикт
+  var vb=dv("verdict "+(isW?"yes":"no"));
+  vb.appendChild(dv("vi",isW?"✅":"❌"));
+  var vt=dv(null); vt.appendChild(dv("vtitle",isW?"ВЫГОДНО УЧАСТВОВАТЬ":"НЕ ВЫГОДНО")); vt.appendChild(dv("vtext",C.verdict||""));
+  vb.appendChild(vt); wrap.appendChild(vb);
+
+  // ====== ТРИ КАРТОЧКИ (зелёная/жёлтая/красная) из таблицы участников ======
+  if(C._priceTable){
+    var PT=C._priceTable;
+    var rows=PT.rows;
+    // Берём цены для 3 сценариев из таблицы
+    function rowForN(n){ for(var i=0;i<rows.length;i++){ if(rows[i].n>=n) return rows[i]; } return rows[rows.length-1]; }
+    var nC=PT.nComp||3;
+    // Зелёная: мало конкурентов (половина от текущих, минимум 2)
+    var nGreen = Math.max(2, Math.round(nC*0.4));
+    // Жёлтая: текущее число участников
+    var nYellow = nC;
+    // Красная: больше конкурентов (+30%)
+    var nRed = Math.round(nC*1.3);
+    var rGreen  = rowForN(nGreen);
+    var rYellow = rowForN(nYellow);
+    var rRed    = rowForN(nRed);
+
+    var hdr=dv(null); hdr.style.cssText="margin:14px 0 6px;";
+    hdr.appendChild(mk("div",{style:{fontSize:"16px",fontWeight:"800",color:"#0f172a",marginBottom:"2px"}},"🎯 Три цены для победы ("+nC+" участников)"));
+    hdr.appendChild(mk("div",{style:{fontSize:"12px",color:"#64748b"}},"Медиана рынка: "+fmt(PT.baseUnit)+" тг/шт · Нижняя граница: "+fmt(PT.lowMarket)+" тг/шт · Минимум (себес+20%): "+fmt(PT.floorUnit)+" тг/шт"));
+    wrap.appendChild(hdr);
+
+    function card3(r, grad, title, desc, nLabel, recommended){
+      var c=dv(null);
+      c.style.cssText="border-radius:14px;padding:16px;margin-bottom:10px;color:#fff;background:"+grad+";"+(recommended?"box-shadow:0 0 0 3px #fbbf24;":"");
+      var top=dv(null); top.style.cssText="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;";
+      var left=dv(null);
+      left.appendChild(mk("div",{style:{fontSize:"14px",fontWeight:"800"}},title+(recommended?" ⭐":"")));
+      left.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.85",marginTop:"2px"}},desc));
+      top.appendChild(left);
+      top.appendChild(mk("div",{style:{fontSize:"28px",fontWeight:"900",whiteSpace:"nowrap"}},r.unit+" тг/шт"));
+      c.appendChild(top);
+      var row=dv(null); row.style.cssText="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px;opacity:0.95;border-top:1px solid rgba(255,255,255,0.2);padding-top:8px;";
+      row.appendChild(mk("div",null,"Итого: "+fmt(r.total)+" тг"));
+      row.appendChild(mk("div",null,"Прибыль: +"+fmt(r.profit)+" тг ("+r.margin+"%)"));
+      row.appendChild(mk("div",null,"Снижение: "+r.drop+"%"));
+      c.appendChild(row);
+      if(r.atFloor) c.appendChild(mk("div",{style:{fontSize:"11px",marginTop:"6px",opacity:"0.85",fontStyle:"italic"}},"⚠ Минимум — ниже нельзя без убытка"));
+      wrap.appendChild(c);
+    }
+
+    card3(rGreen,  "linear-gradient(135deg,#059669,#047857)", "🟢 Безопасная",  "Если конкурентов ~"+nGreen+" — бери больше прибыли", nGreen, nC<=5);
+    card3(rYellow, "linear-gradient(135deg,#2563eb,#1e40af)", "🟡 Оптимальная", "Рассчитана под "+nC+" участников", nYellow, nC>5 && nC<40);
+    card3(rRed,    "linear-gradient(135deg,#dc2626,#991b1b)", "🔴 Агрессивная", "Если конкурентов ~"+nRed+" — выжать победу", nRed, nC>=40);
+
+    var note=dv(null); note.style.cssText="font-size:11px;color:#94a3b8;font-style:italic;margin-bottom:8px;";
+    note.textContent="Мало конкурентов → зелёная (выше прибыль). Много → красная. Цена с копейками — тендерная тактика. Не гарантия, решение за вами.";
+    wrap.appendChild(note);
+  } else if(C.winPrice&&C.winPrice>0){
+    var wp=dv(null); wp.style.cssText="margin:14px 0;background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:12px;padding:18px;color:#fff;";
+    wp.appendChild(mk("div",{style:{fontSize:"13px",opacity:"0.85",marginBottom:"4px"}},"🎯 Цена для победы"));
+    wp.appendChild(mk("div",{style:{fontSize:"30px",fontWeight:"800",marginBottom:"2px"}},fmt(C.winPrice)+" тг"));
+    if(C.unitPrice&&C.unitPrice>0) wp.appendChild(mk("div",{style:{fontSize:"15px",fontWeight:"700",opacity:"0.95"}},"= "+C.unitPrice+" тг/шт"));
+    wrap.appendChild(wp);
+  }
+
+  // Риск демпинга
+  if(C.isDumping){
+    var dz=dv(null); dz.style.cssText="margin:12px 0;background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:14px;";
+    dz.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#92400e",marginBottom:"6px"}},"⚠ Внимание: эта цена в демпинге"));
+    if(C.antiDumpingSum&&C.antiDumpingSum>0){
+      dz.appendChild(mk("div",{style:{fontSize:"14px",fontWeight:"700",color:"#b45309"}},"Антидемпинговая сумма: ~"+fmt(C.antiDumpingSum)+" тг"));
+    }
+    var dnote=C.dumpingNote||("Снижение больше порога "+(C.dumpThresholdPct||10)+"%. Нужно внести антидемпинговую сумму (возвратную). Деньги заморожены до поставки товара, возврат — 5 рабочих дней после полного исполнения договора.");
+    dz.appendChild(mk("div",{style:{fontSize:"12px",color:"#78350f",marginTop:"4px",lineHeight:"1.5"}},dnote));
+    wrap.appendChild(dz);
+  } else if(C.isDumping===false&&C.winPrice>0){
+    var ok=dv(null); ok.style.cssText="margin:12px 0;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;";
+    ok.appendChild(mk("div",{style:{fontSize:"12px",color:"#166534"}},"✓ Цена без демпинга — дополнительное обеспечение не требуется"));
+    wrap.appendChild(ok);
+  }
+
+  // Детальный расчёт
+  var cb=dv("cblock"); cb.appendChild(dv("ctitle","Детальный расчёт"));
+  [[fmt(C.tenderBudget)+" тг","Бюджет тендера",""],[fmt(C.costEstimate)+" тг","Ваша себестоимость","bold"],[fmt(C.winPrice)+" тг","Цена для победы","bold"],[fmt(C.winProfit)+" тг","Ваша прибыль","profit"]].forEach(function(r){
+    var cr=mk("div",{class:"crow "+r[2]});
+    cr.appendChild(mk("span",{class:"cl"},r[1])); cr.appendChild(mk("span",{class:"cv"+(r[2]==="profit"?" grn":r[2]==="bold"?" blue":"")},r[0]));
+    cb.appendChild(cr);
+  });
+  wrap.appendChild(cb);
+
+  // 🧠 МОЗГ UMMA — анализ по реальным победам (внутренняя логика, блок скрыт)
+  if(false && C._brainResult && C._brainResult.recommendation && C._brainResult.similar >= 3){
+    var br = C._brainResult;
+    var brb = dv(null);
+    brb.style.cssText = "margin-top:12px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(124,58,237,0.4);";
+    brb.appendChild(mk("div",{style:{fontSize:"11px",fontWeight:"700",letterSpacing:"1.5px",opacity:"0.9",marginBottom:"6px"}},"🧠 МОЗГ UMMA"));
+    brb.appendChild(mk("div",{style:{fontSize:"15px",fontWeight:"800",marginBottom:"10px"}},"Анализ по "+br.found+" реальным победам в РК"));
+
+    // Главная цена
+    var mainPrice = dv(null);
+    mainPrice.style.cssText = "background:rgba(255,255,255,0.15);border-radius:12px;padding:14px;margin-bottom:10px;";
+    mainPrice.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.85",marginBottom:"4px"}},"Рекомендуемая цена (мозг + ваша формула)"));
+    mainPrice.appendChild(mk("div",{style:{fontSize:"26px",fontWeight:"900"}},fmt(br.recommendation.unitPrice)+" тг/шт"));
+    mainPrice.appendChild(mk("div",{style:{fontSize:"14px",opacity:"0.95",marginTop:"3px"}},"Итого: "+fmt(br.recommendation.totalPrice)+" тг, маржа "+br.recommendation.marginPct+"%, прибыль "+fmt(br.recommendation.profit)+" тг"));
+    brb.appendChild(mainPrice);
+
+    // Статистика
+    var statsRow = dv(null); statsRow.style.cssText = "display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:10px;";
+    statsRow.appendChild(mk("div",null,"📊 Похожих побед: "+br.similar));
+    statsRow.appendChild(mk("div",null,"Медиана: "+fmt(br.stats.median)+" тг"));
+    statsRow.appendChild(mk("div",null,"Мин: "+fmt(br.stats.min)+" тг"));
+    statsRow.appendChild(mk("div",null,"Макс: "+fmt(br.stats.max)+" тг"));
+    if(br.stats.avgDrop) statsRow.appendChild(mk("div",null,"Среднее падение: "+br.stats.avgDrop+"%"));
+    brb.appendChild(statsRow);
+
+    // Характеристики
+    if(br.characteristics && br.characteristics.length){
+      brb.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.85",marginBottom:"4px"}},"🔍 Искали по характеристикам:"));
+      var chips = dv(null); chips.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;";
+      br.characteristics.slice(0,8).forEach(function(c){
+        var chip = mk("span",{style:{background:"rgba(255,255,255,0.2)",padding:"3px 9px",borderRadius:"12px",fontSize:"11px",fontWeight:"600"}}, c);
+        chips.appendChild(chip);
+      });
+      brb.appendChild(chips);
+    }
+
+    // Примеры победителей
+    if(br.examples && br.examples.length){
+      brb.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.85",marginTop:"8px",marginBottom:"6px",fontWeight:"600"}},"🏆 Реальные победители похожих тендеров:"));
+      br.examples.slice(0,5).forEach(function(ex){
+        var er = dv(null); er.style.cssText = "padding:6px 10px;background:rgba(255,255,255,0.1);border-radius:8px;font-size:12px;margin-bottom:4px;";
+        er.appendChild(mk("div",{style:{fontWeight:"700"}},fmt(ex.winnerPrice)+" тг/шт"+(ex.qty?" × "+fmt(ex.qty)+" шт":"")+" — "+(ex.winnerName||"")));
+        if(ex.lotName) er.appendChild(mk("div",{style:{opacity:"0.85",fontSize:"11px"}},ex.lotName.slice(0,80)));
+        if(ex.customer) er.appendChild(mk("div",{style:{opacity:"0.75",fontSize:"11px"}},"📍 "+(ex.region||"")+" • "+ex.customer.slice(0,60)));
+        brb.appendChild(er);
+      });
+    }
+
+    brb.appendChild(mk("div",{style:{fontSize:"11px",opacity:"0.8",marginTop:"10px",fontStyle:"italic",borderTop:"1px solid rgba(255,255,255,0.2)",paddingTop:"8px"}},"💡 Цена рассчитана на основе мозга UMMA — собственной базы реальных побед в госзакупках РК. Чем больше используете, тем умнее становится система."));
+    wrap.appendChild(brb);
+  }
+
+  // ⭐ ЛУЧШИЙ ОБРАЗЕЦ-ПОБЕДИТЕЛЬ (ИИ выбрал ОДИН максимально похожий по ТЗ) — главное!
+  if(C._bestMatch && C._bestMatch.unitPrice > 0){
+    var bm = C._bestMatch;
+    var bmb = dv(null); bmb.style.cssText="margin-top:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);border:3px solid #f59e0b;border-radius:14px;padding:18px;box-shadow:0 4px 12px rgba(245,158,11,0.2);";
+    bmb.appendChild(mk("div",{style:{fontSize:"15px",fontWeight:"900",color:"#92400e",marginBottom:"8px"}},"⭐ ЛУЧШИЙ ОБРАЗЕЦ-ПОБЕДИТЕЛЬ (по ТЗ)"));
+    bmb.appendChild(mk("div",{style:{fontSize:"24px",fontWeight:"800",color:"#78350f",marginBottom:"4px"}},fmt(bm.unitPrice)+" тг/шт"));
+    if(bm.supplier) bmb.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#92400e",marginBottom:"4px"}},"🏆 Победитель: "+bm.supplier));
+    if(bm.quantity) bmb.appendChild(mk("div",{style:{fontSize:"12px",color:"#a16207"}},"Количество: "+fmt(bm.quantity)+" шт"));
+    if(bm.customer) bmb.appendChild(mk("div",{style:{fontSize:"12px",color:"#a16207"}},"Заказчик: "+bm.customer.slice(0,80)));
+    if(bm.description) bmb.appendChild(mk("div",{style:{fontSize:"12px",color:"#78350f",marginTop:"4px",fontStyle:"italic"}},"Товар: "+bm.description.slice(0,100)));
+    if(bm.reason) bmb.appendChild(mk("div",{style:{fontSize:"12px",color:"#92400e",marginTop:"6px",fontWeight:"600"}},"Почему похож: "+bm.reason));
+    if(bm.confidence) bmb.appendChild(mk("div",{style:{fontSize:"11px",color:"#a16207",marginTop:"4px"}},"Точность совпадения: "+bm.confidence));
+    bmb.appendChild(mk("div",{style:{fontSize:"11px",color:"#92400e",marginTop:"8px",fontStyle:"italic",borderTop:"1px solid #f59e0b",paddingTop:"6px"}},"💡 Поставь чуть ниже этой цены — обойдёшь конкурента на копейки"));
+    wrap.appendChild(bmb);
+  }
+
+  // 🎯 ПОХОЖИЕ ПО ТЗ ПОБЕДЫ (ИИ отобрал по описанию) — главный блок!
+  if(C._similarWins && C._similarWins.count > 0){
+    var sw=C._similarWins;
+    var sb=dv(null); sb.style.cssText="margin-top:12px;background:#ecfdf5;border:3px solid #10b981;border-radius:14px;padding:16px;";
+    sb.appendChild(mk("div",{style:{fontSize:"15px",fontWeight:"800",color:"#065f46",marginBottom:"8px"}},"🎯 Похожие по ТЗ победы (ИИ отобрал "+sw.count+" из "+(C._realWins?C._realWins.stats.count:"?")+")"));
+    if(sw.reason) sb.appendChild(mk("div",{style:{fontSize:"12px",color:"#047857",marginBottom:"8px",fontStyle:"italic"}},"Чем похожи: "+sw.reason));
+    var sl=dv(null); sl.style.cssText="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#064e3b;";
+    sl.appendChild(mk("div",null,"Минимум: "+fmt(sw.minUnit)+" тг/шт"));
+    sl.appendChild(mk("div",{style:{fontWeight:"800"}},"Медиана: "+fmt(sw.medianUnit)+" тг/шт"));
+    sl.appendChild(mk("div",null,"Средняя: "+fmt(sw.avgUnit)+" тг/шт"));
+    sb.appendChild(sl);
+    sb.appendChild(mk("div",{style:{fontSize:"11px",color:"#047857",marginTop:"6px",fontStyle:"italic"}},"⭐ ЭТО ГЛАВНЫЙ ОРИЕНТИР — победы по похожим тендерам по вашему ТЗ"));
+    sw.wins.slice(0,6).forEach(function(w){
+      var wr=dv(null); wr.style.cssText="padding:8px 0;border-top:1px solid #a7f3d0;font-size:12px;color:#064e3b;margin-top:6px;";
+      wr.appendChild(mk("div",{style:{fontWeight:"700",fontSize:"13px"}},fmt(w.unitPrice)+" тг/шт · "+(w.quantity?fmt(w.quantity)+" шт":"")));
+      if(w.lotName) wr.appendChild(mk("div",{style:{fontSize:"11px",color:"#065f46",fontWeight:"600"}},w.lotName));
+      if(w.lotDescription) wr.appendChild(mk("div",{style:{fontSize:"11px",color:"#047857"}},(w.lotDescription||"").slice(0,80)));
+      if(w.supplier) wr.appendChild(mk("div",{style:{fontSize:"11px",color:"#10b981"}},"🏆 "+w.supplier));
+      sb.appendChild(wr);
+    });
+    wrap.appendChild(sb);
+  }
+
+  // РЕАЛЬНЫЕ ЦЕНЫ ПОБЕД за штуку (все, для справки)
+  if(C._realWins&&C._realWins.stats&&C._realWins.stats.count>0){
+    var hasSimilar = C._similarWins && C._similarWins.count > 0;
+    var rw=C._realWins.stats;
+    var rb=dv(null);
+    if(hasSimilar){
+      rb.style.cssText="margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;";
+      rb.appendChild(mk("div",{style:{fontSize:"12px",fontWeight:"700",color:"#475569",marginBottom:"4px"}},"📊 Все победы за штуку (без фильтра по ТЗ, "+rw.count+" договоров) — справочно"));
+      var rl=dv(null); rl.style.cssText="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#64748b;";
+      rl.appendChild(mk("div",null,"Мин: "+fmt(rw.minUnit)));
+      rl.appendChild(mk("div",null,"Медиана: "+fmt(rw.medianUnit)));
+      rl.appendChild(mk("div",null,"Макс: "+fmt(rw.maxUnit)));
+      rb.appendChild(rl);
+    } else {
+      rb.style.cssText="margin-top:12px;background:#dcfce7;border:2px solid #22c55e;border-radius:12px;padding:14px;";
+      rb.appendChild(mk("div",{style:{fontSize:"14px",fontWeight:"800",color:"#15803d",marginBottom:"6px"}},"🏆 РЕАЛЬНЫЕ цены побед за штуку (по "+rw.count+" договорам)"));
+      var rl2=dv(null); rl2.style.cssText="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#14532d;";
+      rl2.appendChild(mk("div",null,"Минимум: "+fmt(rw.minUnit)+" тг/шт"));
+      rl2.appendChild(mk("div",{style:{fontWeight:"800"}},"Медиана: "+fmt(rw.medianUnit)+" тг/шт"));
+      rl2.appendChild(mk("div",null,"Средняя: "+fmt(rw.avgUnit)+" тг/шт"));
+      rb.appendChild(rl2);
+      rb.appendChild(mk("div",{style:{fontSize:"11px",color:"#166534",marginTop:"6px",fontStyle:"italic"}},"Реальные победы по слову. Главный ориентир для цены."));
+      if(C._realWins.wins&&C._realWins.wins.length){
+        C._realWins.wins.slice(0,6).forEach(function(w){
+          var wr=dv(null); wr.style.cssText="padding:6px 0;border-top:1px solid #bbf7d0;font-size:12px;color:#14532d;margin-top:6px;";
+          wr.appendChild(mk("div",{style:{fontWeight:"700"}},fmt(w.unitPrice)+" тг/шт · "+(w.quantity?fmt(w.quantity)+" шт":"")));
+          if(w.lotName) wr.appendChild(mk("div",{style:{fontSize:"11px",color:"#3f6212",fontWeight:"600"}},w.lotName));
+          if(w.lotDescription) wr.appendChild(mk("div",{style:{fontSize:"11px",color:"#3f6212"}},(w.lotDescription||"").slice(0,80)));
+          if(w.supplier) wr.appendChild(mk("div",{style:{fontSize:"11px",color:"#65a30d"}},"Победитель: "+w.supplier));
+          rb.appendChild(wr);
+        });
+      }
+    }
+    wrap.appendChild(rb);
+  }
+
+  // Плановая цена за штуку по рынку
+  if(C._gzData&&C._gzData.stats&&C._gzData.stats.unit&&C._gzData.stats.unit.median>0){
+    var u=C._gzData.stats.unit;
+    var up=dv(null); up.style.cssText="margin-top:12px;background:#fef9c3;border:1px solid #fde047;border-radius:10px;padding:14px;";
+    up.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#854d0e",marginBottom:"6px"}},"📋 Плановая цена за штуку (бюджеты тендеров, по "+C._gzData.stats.count+")"));
+    var line=dv(null); line.style.cssText="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#713f12;";
+    line.appendChild(mk("div",null,"Минимум: "+fmt(u.min)+" тг/шт"));
+    line.appendChild(mk("div",{style:{fontWeight:"700"}},"Медиана: "+fmt(u.median)+" тг/шт"));
+    line.appendChild(mk("div",null,"Максимум: "+fmt(u.max)+" тг/шт"));
+    up.appendChild(line);
+    up.appendChild(mk("div",{style:{fontSize:"11px",color:"#a16207",marginTop:"6px",fontStyle:"italic"}},"Это плановые цены (бюджет). Реальные победы обычно НИЖE — смотрите зелёный блок."));
+    wrap.appendChild(up);
+  }
+
+  // Анализ госзакупок
+  if(C.marketAnalysis){
+    var ma=dv(null); ma.style.cssText="margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px;";
+    ma.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#166534",marginBottom:"6px"}},"📈 Анализ рынка (данные госзакупок РК)"));
+    ma.appendChild(mk("div",{style:{fontSize:"13px",color:"#334155",lineHeight:"1.5"}},C.marketAnalysis));
+    wrap.appendChild(ma);
+  }
+
+  // Список похожих тендеров (реальные данные)
+  if(C._gzData&&C._gzData.lots&&C._gzData.lots.length){
+    var lt=dv(null); lt.style.cssText="margin-top:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px;";
+    lt.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#1e40af",marginBottom:"8px"}},"📋 Похожие тендеры в госзакупках ("+C._gzData.lots.length+")"));
+    C._gzData.lots.slice(0,13).forEach(function(l){
+      var row=dv(null); row.style.cssText="padding:9px 0;border-bottom:1px solid #dbeafe;";
+      row.appendChild(mk("div",{style:{fontSize:"12px",fontWeight:"600",color:"#1e293b"}},l.name||"—"));
+      var meta=fmt(l.amount)+" тг"+(l.count?" · "+l.count+" шт":"")+(l.unitPrice?" · "+fmt(l.unitPrice)+" тг/шт":"")+(l.dumping?" · ⚠ демпинг":"");
+      row.appendChild(mk("div",{style:{fontSize:"12px",color:"#0f766e",fontWeight:"600",marginTop:"2px"}},meta));
+      if(l.lotNumber) row.appendChild(mk("div",{style:{fontSize:"11px",color:"#2563eb",marginTop:"2px"}},"Лот № "+l.lotNumber));
+      if(l.customer) row.appendChild(mk("div",{style:{fontSize:"11px",color:"#64748b",marginTop:"2px"}},l.customer));
+      lt.appendChild(row);
+    });
+    lt.appendChild(mk("div",{style:{fontSize:"11px",color:"#94a3b8",marginTop:"8px",fontStyle:"italic"}},"Реальные данные портала госзакупок РК. Проверить лот можно по номеру на goszakup.gov.kz"));
+    wrap.appendChild(lt);
+  }
+
+  // Рекомендации
+  if(C.recommendations&&C.recommendations.length){
+    var rc=dv(null); rc.style.cssText="margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;";
+    rc.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#92400e",marginBottom:"6px"}},"💡 Рекомендации"));
+    C.recommendations.forEach(function(x){ rc.appendChild(mk("div",{style:{fontSize:"13px",color:"#334155",padding:"3px 0"}},"• "+x)); });
+    wrap.appendChild(rc);
+  }
+  return wrap;
+}
+
+// Извлекает JSON-объект из ответа ИИ, устойчиво к обёрткам, лишнему тексту до/после,
+// «умным» кавычкам и обрыву. Возвращает объект или null.
+function extractJSON(raw){
+  if(!raw) return null;
+  var t=raw;
+  // 1) Снять markdown-обёртки ```json ... ```
+  t=t.replace(/```json/gi,"```").replace(/```/g,"");
+  // ВАЖНО: НЕ заменяем ёлочки «» и одинарные кавычки — они часто внутри строк
+  // (например "маяк «Люстра»") и валидны для JSON. Замена на " разрушала строку и ломала парсинг.
+  // 2) Найти первую { и попробовать вырезать парный сбалансированный объект
+  var start=t.indexOf("{");
+  if(start<0) return null;
+  // Попытка А: вырезать ровно сбалансированный объект (на случай мусора после JSON)
+  var balanced=cutBalanced(t,start);
+  if(balanced){
+    var p=tryParse(balanced);
+    if(p) return p;
+  }
+  // Попытка Б: от первой { до конца — через надёжный парсер (обрыв/висячие хвосты)
+  var p2=safeParseJSON(t.slice(start));
+  if(p2) return p2;
+  // Попытка В: от первой { до последней } — грубо
+  var end=t.lastIndexOf("}");
+  if(end>start){
+    var p3=tryParse(t.slice(start,end+1)) || safeParseJSON(t.slice(start,end+1));
+    if(p3) return p3;
+  }
+  return null;
+}
+function tryParse(s){ try{ return JSON.parse(s); }catch(_){ return null; } }
+// Вырезает первый сбалансированный {...} начиная с позиции start (с учётом строк)
+function cutBalanced(s,start){
+  var depth=0,inStr=false,esc=false;
+  for(var i=start;i<s.length;i++){
+    var ch=s[i];
+    if(inStr){ if(esc)esc=false; else if(ch==="\\")esc=true; else if(ch==='"')inStr=false; continue; }
+    if(ch==='"')inStr=true;
+    else if(ch==='{')depth++;
+    else if(ch==='}'){ depth--; if(depth===0) return s.slice(start,i+1); }
+  }
+  return null; // не закрылся — значит обрыв, пусть займётся safeParseJSON
+}
+
+// Надёжный парсинг возможно-обрезанного JSON (если ответ оборвался на max_tokens).
+// Находит последнюю позицию завершённого значения, обрезает, откатывает висячий ключ
+// и дозакрывает скобки по стеку. Протестировано на 8 типах обрывов.
+function safeParseJSON(s){
+  try{ return JSON.parse(s); }catch(_){}
+  var inStr=false,esc=false,stack=[],best=null;
+  function mark(i){ best={idx:i,stack:stack.slice()}; }
+  for(var i=0;i<s.length;i++){
+    var ch=s[i];
+    if(inStr){ if(esc)esc=false; else if(ch==="\\")esc=true; else if(ch==='"'){inStr=false;mark(i);} continue; }
+    if(ch==='"')inStr=true;
+    else if(ch==='{'||ch==='[')stack.push(ch);
+    else if(ch==='}'||ch===']'){stack.pop();mark(i);}
+    else if((ch>='0'&&ch<='9')||ch==='e'||ch==='l')mark(i);
+  }
+  if(!best) return null;
+  var fx=s.slice(0,best.idx+1).replace(/,\s*$/,"");
+  fx=fx.replace(/,\s*"[^"\\]*"\s*:?\s*$/,"");
+  fx=fx.replace(/\{\s*"[^"\\]*"\s*:?\s*$/,"{");
+  fx=fx.replace(/,\s*$/,"");
+  for(var z=best.stack.length-1;z>=0;z--){ fx += best.stack[z]==='{'?'}':']'; }
+  fx=fx.replace(/,\s*([}\]])/g,"$1");
+  try{ return JSON.parse(fx); }catch(_2){ return null; }
+}
+
+// ===================== RENDER RESULT =====================
+function gimg(q){ return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q); }
+
+function mkPC(p,isChina){
+  var kw=isChina?(p.searchKeywordsEn||p.nameOriginal||p.nameRu):(p.searchKeywords||p.name);
+  var gi=gimg(kw+(isChina?"":" товар"));
+  var c=dv("pcard"+(isChina?" china":"")+(p.isBest?" best":""));
+  if(p.isBest) c.appendChild(dv("bestlbl","⭐ Лучший аналог"));
+  c.appendChild(dv("pname",isChina?(p.nameRu||p.nameOriginal):p.name));
+  if(isChina&&p.nameOriginal) c.appendChild(mk("p",{style:{fontSize:"12px",color:"#94a3b8",fontStyle:"italic",margin:"2px 0 6px"}},p.nameOriginal));
+  var meta=dv("pmeta");
+  var scls="stag"+(isChina?" cn":(p.source||"").toLowerCase().indexOf("kaspi")>=0?" blue":" grn");
+  meta.appendChild(mk("span",{class:scls},p.source||""));
+  if(p.seller) meta.appendChild(mk("span",{class:"seller"},p.seller));
+  c.appendChild(meta);
+  var pb=mk("a",{href:gi,target:"_blank",rel:"noopener",class:"pbtn"},"📸 Фото в Google →");
+  c.appendChild(pb);
+  var pr=dv("prow");
+  // Цена: для Китая берём priceKZT, если его нет — считаем из priceCNY по курсу
+  var kzt;
+  if(isChina){
+    kzt = (p.priceKZT && p.priceKZT>0) ? p.priceKZT : (p.priceCNY>0 ? Math.round(p.priceCNY*CNY_TO_KZT) : 0);
+  } else {
+    kzt = p.price>0 ? p.price : 0;
+  }
+  if(kzt>0){
+    pr.appendChild(dv("pprice"+(isChina?" grn":""),fmt(kzt)+" тг"));
+  } else {
+    pr.appendChild(dv("pprice",isChina&&p.priceCNY>0?"~ "+fmt(Math.round(p.priceCNY*CNY_TO_KZT))+" тг":"Цена по запросу"));
+  }
+  if(isChina&&p.priceCNY>0) pr.appendChild(mk("span",{style:{fontSize:"13px",color:"#64748b"}},p.priceCNY+" CNY"));
+  c.appendChild(pr);
+  if(p.matchNote||p.matchTZ) c.appendChild(dv("pmatch","✓ "+(isChina?"Совпадение ТЗ: "+(p.matchTZ||"100%"):p.matchNote)));
+  if(isChina&&p.pros&&p.pros.length){
+    var pb2=dv(null); pb2.style.cssText="padding:6px 0";
+    pb2.appendChild(mk("p",{style:{fontSize:"12px",fontWeight:"700",color:"#059669",marginBottom:"4px"}},"✅ Плюсы:"));
+    p.pros.forEach(function(x){ pb2.appendChild(mk("p",{style:{fontSize:"12px",color:"#334155",paddingLeft:"10px"}},"• "+x)); });
+    c.appendChild(pb2);
+  }
+  var lk=dv("plk");
+  var dir=directUrl(p); // подтверждённая прямая ссылка или null
+  if(isChina){
+    // Китай: ВСЕГДА общая выдача поставщиков сверху + прямая ссылка на товар снизу (если есть)
+    var noteCn=dv(null); noteCn.style.cssText="font-size:12px;color:#475569;margin-bottom:6px;";
+    noteCn.textContent="🏭 Поставщики этого товара на "+(p.source||"площадке")+" (для оптового запроса)";
+    lk.appendChild(noteCn);
+    lk.appendChild(mk("a",{href:shopUrl(p.source,kw,null,p.searchKeywordsCn),target:"_blank",rel:"noopener",class:"pbuy china"},"🛒 Все продавцы на "+(p.source||"1688")+" →"));
+    if(isValidUrl(p.productUrl)){
+      lk.appendChild(mk("a",{href:p.productUrl,target:"_blank",rel:"noopener",class:"pbuy china",style:{marginTop:"6px",background:"#0f766e"}},"🎯 Прямая ссылка на товар по ТЗ →"));
+    }
+  } else if(dir){
+    var buyTxt = dir.type==="product" ? ("🛒 Открыть товар на "+(p.source||"сайте")+" →")
+                                      : ("🏪 Магазин продавца "+(p.seller?"«"+p.seller+"»":"")+" →");
+    lk.appendChild(mk("a",{href:dir.url,target:"_blank",rel:"noopener",class:"pbuy"},buyTxt));
+    if(dir.type==="product"&&isValidUrl(p.sellerUrl)){
+      lk.appendChild(mk("a",{href:p.sellerUrl,target:"_blank",rel:"noopener",class:"pbuy"},"🏪 Продавец →"));
+    }
+  } else {
+    // РК/РФ: поиск ТОЧНОГО товара по характеристикам ТЗ (Google показывает реальных продавцов)
+    var note=dv(null); note.style.cssText="font-size:12px;color:#475569;margin-bottom:6px;";
+    note.textContent="🔍 Нажмите — откроется поиск этого товара по характеристикам ТЗ у продавцов РК";
+    lk.appendChild(note);
+    // Запрос: точные ключевые слова (характеристики из ТЗ)
+    var terms=(p.searchKeywords||p.name||"").trim();
+    var gq=terms;
+    lk.appendChild(mk("a",{href:"https://www.google.com/search?q="+encodeURIComponent(gq),target:"_blank",rel:"noopener",class:"pbuy"},"🔍 Найти товар (по ТЗ) →"));
+    // Дополнительно — поиск на Satu (маркетплейс РК с товарами по характеристикам)
+    lk.appendChild(mk("a",{href:"https://satu.kz/search?search_term="+encodeURIComponent(terms),target:"_blank",rel:"noopener",class:"pbuy",style:{opacity:"0.8",marginTop:"4px"}},"🛒 Искать на Satu.kz →"));
+    if(p.seller){
+      var sn=dv(null); sn.style.cssText="font-size:11px;color:#64748b;margin-top:4px;";
+      sn.textContent="Возможный продавец: "+p.seller;
+      lk.appendChild(sn);
+    }
+  }
+  if(p.phone) lk.appendChild(mk("a",{href:"tel:"+p.phone.replace(/[\s-]/g,""),class:"pphone"},"📞 "+p.phone));
+  c.appendChild(lk);
+  return c;
+}
+
+function mkWC(p,type){
+  var kw=p.searchKeywords||p.name;
+  var gi=gimg(kw);
+  var c=dv("pcard");
+  c.appendChild(dv("pname",p.name||""));
+  if(p.specialization) c.appendChild(mk("p",{style:{fontSize:"12px",color:"#64748b",margin:"2px 0 6px"}},"Специализация: "+p.specialization));
+  var meta=dv("pmeta");
+  var src=(p.source||"").toLowerCase();
+  var scls="stag"+(src.indexOf("kaspi")>=0?" blue":src.indexOf("2gis")>=0?" blue2":src.indexOf("olx")>=0?" olx":" grn");
+  var lbl=type==="estimator"?"Сметчик":type==="contractor"?"Подрядчик"+(p.license?" ✓ Лицензия":""):type==="company"?"Компания"+(p.license?" ✓":""):type==="specialist"?"Специалист/ИП":p.source||"";
+  meta.appendChild(mk("span",{class:scls},lbl));
+  if(p.city) meta.appendChild(mk("span",{class:"seller"},p.city));
+  if(p.experience) meta.appendChild(mk("span",{style:{fontSize:"11px",background:"#eff6ff",color:"#1a56db",borderRadius:"4px",padding:"2px 7px",fontWeight:"600"}},p.experience));
+  c.appendChild(meta);
+  c.appendChild(mk("a",{href:gi,target:"_blank",class:"pbtn"},"📸 Фото в Google →"));
+  var pr=dv("prow");
+  if(p.price) pr.appendChild(dv("pprice",fmt(p.price)+" тг"+(p.unit?" /"+p.unit:"")));
+  if(p.priceFrom) pr.appendChild(dv("pprice","от "+fmt(p.priceFrom)+(p.priceTo?" до "+fmt(p.priceTo):""+" тг")));
+  if(p.pricePerMonth) pr.appendChild(dv("pprice",fmt(p.pricePerMonth)+" тг/мес"));
+  if(p.priceNote) pr.appendChild(mk("span",{style:{fontSize:"13px",color:"#64748b"}},p.priceNote));
+  c.appendChild(pr);
+  if(p.matchNote) c.appendChild(dv("pmatch","✓ "+p.matchNote));
+  var lk=dv("plk");
+  var dir=directUrl(p);
+  var isProductType=(type==="material"||type==="equipment"); // материал/оборудование = товар
+  if(dir){
+    lk.appendChild(mk("a",{href:dir.url,target:"_blank",rel:"noopener",class:"pbuy"},dir.type==="product"?("🛒 Открыть на "+p.source+" →"):"🏪 Профиль →"));
+  } else if(isProductType){
+    // Материал/оборудование — ищем товар по ТЗ в Google (выходят продавцы с разных сайтов)
+    var note=dv(null); note.style.cssText="font-size:12px;color:#475569;margin-bottom:6px;";
+    note.textContent="🔍 Поиск по характеристикам — откроются продавцы";
+    lk.appendChild(note);
+    var gq=(kw||p.name||"").trim();
+    lk.appendChild(mk("a",{href:"https://www.google.com/search?q="+encodeURIComponent(gq),target:"_blank",rel:"noopener",class:"pbuy"},"🔍 Найти в Google (по ТЗ) →"));
+  } else {
+    // Компания/подрядчик/специалист/сметчик — ищем по названию + город
+    var note2=dv(null); note2.style.cssText="font-size:12px;color:#475569;margin-bottom:6px;";
+    note2.textContent="🔍 Поиск компании/специалиста";
+    lk.appendChild(note2);
+    var cq=(p.name||kw||"")+(p.city?" "+p.city:"")+(p.specialization?" "+p.specialization:"")+" Казахстан";
+    lk.appendChild(mk("a",{href:"https://www.google.com/search?q="+encodeURIComponent(cq),target:"_blank",rel:"noopener",class:"pbuy"},"🔍 Найти в Google →"));
+  }
+  if(p.phone) lk.appendChild(mk("a",{href:"tel:"+p.phone.replace(/[\s-]/g,""),class:"pphone"},"📞 "+p.phone));
+  c.appendChild(lk);
+  return c;
+}
+
+function mkSec(n,col,title,sub){
+  var s=dv("sec"); var sh=dv("sech");
+  sh.appendChild(dv("secn "+col,String(n)));
+  sh.appendChild(dv("sect",title));
+  s.appendChild(sh);
+  if(sub) s.appendChild(dv("secsub",sub));
+  return s;
+}
+
+function renderResult(){
+  var app=document.getElementById("app"); app.innerHTML="";
+  var R=mState.result||{}; var C=R.calculation||{};
+  var isW=C.isWorthIt!==false;
+  var wrap=dv("rpage");
+
+  var back=mk("button",{class:"bb"},"← Новый анализ");
+  back.onclick=function(){ mState.screen="form"; mState.result=null; mState.lotInfo=""; mState.fileName=""; mState.fileData=null; renderMode(); };
+  wrap.appendChild(back);
+
+  var rh=dv("rhead");
+  if(mState.lotNumber) rh.appendChild(dv("rlot","Лот "+mState.lotNumber));
+  rh.appendChild(dv("rtype",R.productType||R.workType||R.serviceType||"Анализ"));
+  rh.appendChild(dv("rdesc",R.tzExplanation||""));
+  wrap.appendChild(rh);
+
+  // Плашка статуса: работал ли веб-поиск и сколько прямых ссылок
+  var allItems=[].concat(R.rkProducts||[],R.chinaProducts||[],R.materials||[],R.contractors||[],R.estimators||[],R.equipments||[],R.companies||[],R.specialists||[]);
+  var direct=allItems.filter(function(x){ return isValidUrl(x.productUrl)||isValidUrl(x.sellerUrl); }).length;
+  var sb=dv(null); sb.style.cssText="border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;font-weight:600;";
+  var si=R._searchInfo||{};
+  if(R._webSearchUsed){
+    sb.style.cssText+="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;";
+    sb.textContent="🌐 Веб-поиск выполнен (поисков: "+(si.count||0)+", найдено: "+(si.results||0)+"). Прямых ссылок на товар: "+direct+" из "+allItems.length+".";
+  } else {
+    sb.style.cssText+="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;";
+    var why = si.error ? ("ошибка поиска: "+si.error+(si.error==="max_uses_exceeded"?" — превышен лимит поисков":si.error.indexOf("rate")>=0?" — лимит запросов, попробуйте позже":""))
+            : (si.count>0 ? "ИИ искал, но не получил результатов" 
+            : "ИИ не выполнял поиск (возможно, web search недоступен или закончился баланс)");
+    sb.textContent="⚠ Прямых ссылок нет — "+why+". Ссылки ведут на поиск по словам. Подробности в консоли (F12).";
+  }
+  wrap.appendChild(sb);
+
+  // Блок 1 — ТЗ
+  var s1=mkSec("1","blue","Что требует заказчик","Все параметры из ТЗ");
+  if(R.tzPoints&&R.tzPoints.length){
+    var tbl=mk("table",{class:"tzt"}); var th=mk("thead"); var tr0=mk("tr");
+    ["Параметр","Требование"].forEach(function(h){ tr0.appendChild(mk("th",null,h)); });
+    th.appendChild(tr0); tbl.appendChild(th);
+    var tb=mk("tbody");
+    R.tzPoints.forEach(function(pt){
+      var tr=mk("tr"); tr.appendChild(mk("td",null,pt.label));
+      var td=mk("td"); td.appendChild(mk("span",{class:"tzv"},pt.value)); tr.appendChild(td); tb.appendChild(tr);
+    });
+    tbl.appendChild(tb); s1.appendChild(tbl);
+  }
+  wrap.appendChild(s1);
+
+  // Блок 2 — Товары РК (только с прямой ссылкой!)
+  if(R.rkProducts&&R.rkProducts.length){
+    var rkFiltered=R.rkProducts.filter(function(p){ return isValidUrl(p.productUrl)||isValidUrl(p.sellerUrl)||isValidUrl(p.url); });
+    if(rkFiltered.length){
+      var s2=mkSec("2","grn","Товары в РК и РФ","Только с прямыми ссылками на товар ("+rkFiltered.length+" шт)");
+      rkFiltered.forEach(function(p){ s2.appendChild(mkPC(p,false)); });
+      wrap.appendChild(s2);
+    }
+  }
+
+  // Блок 2б — Китай
+  if(R.chinaProducts&&R.chinaProducts.length){
+    var s3=mkSec("3","pur","Аналоги из Китая 🇨🇳","1688 · Alibaba — фото → ссылка + плюсы + риски");
+    R.chinaProducts.forEach(function(p){ s3.appendChild(mkPC(p,true)); });
+    wrap.appendChild(s3);
+  }
+
+  // Показывает кнопку "Рассчитать маржу" или результат расчёта (если уже посчитан)
+  function calcOrButton(num){
+    // Если расчёт уже сделан (есть mState.calcDone) — показываем результат
+    if(mState.calcDone){
+      return buildCalcSection(num);
+    }
+    // Иначе — кнопка "Рассчитать маржу"
+    var sec=mkSec(num,"org","Расчёт маржи и победной цены","");
+    var box=dv(null); box.style.cssText="text-align:center;padding:20px 12px;";
+    box.appendChild(mk("p",{style:{fontSize:"14px",color:"#475569",marginBottom:"14px",lineHeight:"1.5"}},
+      "Рассчитать маржу, прибыль и рекомендуемую цену для победы на основе реальных данных госзакупок РК (похожие тендеры, цены побед, порог демпинга)."));
+    var btn=mk("button",{class:"abtn",style:{maxWidth:"360px",margin:"0 auto"}},
+      mState.calcLoading?"⏳ "+(mState.calcStep||"Считаю..."):"📊 Рассчитать маржу");
+    if(!mState.calcLoading) btn.onclick=doCalculate;
+    else btn.disabled=true;
+    box.appendChild(btn);
+    if(mState.calcError) box.appendChild(dv("err",mState.calcError));
+    sec.appendChild(box);
+    return sec;
+  }
+
+  // Функция построения блока расчёта (чтобы для работ ставить его выше)
+  function buildCalcSection(num){
+    var s4=mkSec(num,"org","Расчёт — стоит ли участвовать?","");
+    var vb=dv("verdict "+(isW?"yes":"no"));
+    vb.appendChild(dv("vi",isW?"✅":"❌"));
+    var vt=dv(null); vt.appendChild(dv("vtitle",isW?"ВЫГОДНО УЧАСТВОВАТЬ":"НЕ ВЫГОДНО")); vt.appendChild(dv("vtext",C.verdict||""));
+    vb.appendChild(vt);
+    s4.appendChild(vb);
+    // Для goods — параметры тендера и детальный расчёт убраны (есть отдельный Расчёт)
+    if(mState.mode!=="goods"){
+      var wb=dv("wbanner");
+      [[fmt(C.tenderBudget)+" тг","Бюджет"],[fmt(C.ourPriceTotal)+" тг","Наша цена"],[fmt(C.profitTotal)+" тг","Прибыль"]].forEach(function(w){
+        var wi=dv("wi"); wi.appendChild(dv("wl",w[1])); wi.appendChild(dv("wv",w[0])); wb.appendChild(wi);
+      });
+      s4.appendChild(wb);
+      var cb=dv("cblock"); cb.appendChild(dv("ctitle","Детальный расчёт сметы"));
+      var rows=[];
+      if(mState.mode==="works") rows=[[fmt(C.tenderBudget)+" тг","Бюджет тендера",""],[fmt(C.materialsCost)+" тг","Материалы",""],[fmt(C.laborCost)+" тг","Работа (субподряд)",""],[fmt(C.costTotal)+" тг","Себестоимость ИТОГО","bold"],[fmt(C.marginAmount)+" тг","Маржа "+mState.margin+"%",""],[fmt(C.ourPriceTotal)+" тг","Наша цена ИТОГО","bold"],[fmt(C.profitTotal)+" тг","ПРИБЫЛЬ","profit"]];
+      else rows=[[fmt(C.tenderBudget)+" тг","Бюджет тендера",""],[fmt(C.equipmentCost)+" тг","Оборудование",""],[fmt(C.laborCost)+" тг","Зарплаты/услуги",""],[fmt(C.costTotal)+" тг","Себестоимость ИТОГО","bold"],[fmt(C.marginAmount)+" тг","Маржа "+mState.margin+"%",""],[fmt(C.ourPriceTotal)+" тг","Наша цена ИТОГО","bold"],[fmt(C.profitTotal)+" тг","ПРИБЫЛЬ","profit"]];
+      rows.forEach(function(r){
+        var cr=mk("div",{class:"crow "+r[2]});
+        cr.appendChild(mk("span",{class:"cl"},r[1])); cr.appendChild(mk("span",{class:"cv"+(r[2]==="profit"?" grn":r[2]==="bold"?" blue":"")},r[0]));
+        cb.appendChild(cr);
+      });
+      s4.appendChild(cb);
+    }
+    // Блок победной цены
+    if(C.winPrice&&C.winPrice>0){
+      var wp=dv(null); wp.style.cssText="margin-top:14px;background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:12px;padding:16px;color:#fff;";
+      wp.appendChild(mk("div",{style:{fontSize:"13px",opacity:"0.85",marginBottom:"4px"}},"🎯 Рекомендуемая цена для победы"));
+      wp.appendChild(mk("div",{style:{fontSize:"26px",fontWeight:"800",marginBottom:"4px"}},fmt(C.winPrice)+" тг"));
+      if(C.winPriceMin&&C.winPriceMax) wp.appendChild(mk("div",{style:{fontSize:"13px",opacity:"0.9"}},"Диапазон: "+fmt(C.winPriceMin)+" – "+fmt(C.winPriceMax)+" тг"));
+      if(mState.competitors) wp.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.8",marginTop:"4px"}},"Участников: "+mState.competitors));
+      if(C.winPriceNote) wp.appendChild(mk("div",{style:{fontSize:"12px",opacity:"0.85",marginTop:"6px",lineHeight:"1.4"}},C.winPriceNote));
+      // прибыль при победной цене
+      var winProfit=C.winPrice-(C.costTotal||0);
+      wp.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",marginTop:"8px",color:winProfit>0?"#86efac":"#fca5a5"}},winProfit>0?("Прибыль при этой цене: ~"+fmt(winProfit)+" тг"):("⚠ Убыток "+fmt(-winProfit)+" тг — цена ниже себестоимости")));
+      wp.appendChild(mk("div",{style:{fontSize:"11px",opacity:"0.7",marginTop:"8px",fontStyle:"italic"}},"Оценка на основе бюджета, себестоимости и конкуренции. Не гарантия — финальное решение за вами."));
+      s4.appendChild(wp);
+    }
+    // Анализ рынка из данных госзакупок
+    if(C.marketAnalysis){
+      var ma=dv(null); ma.style.cssText="margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px;";
+      ma.appendChild(mk("div",{style:{fontSize:"13px",fontWeight:"700",color:"#166534",marginBottom:"6px"}},"📈 Анализ рынка (данные госзакупок РК)"));
+      ma.appendChild(mk("div",{style:{fontSize:"13px",color:"#334155",lineHeight:"1.5"}},C.marketAnalysis));
+      s4.appendChild(ma);
+    }
+    return s4;
+  }
+
+  // РАБОТЫ: сначала расчёт (или кнопка), потом материалы, субподряд, сметчики
+  if(mState.mode==="works"){
+    wrap.appendChild(calcOrButton("2"));
+    if(R.materials&&R.materials.length){
+      var matFilt=R.materials.filter(function(p){ return isValidUrl(p.productUrl)||isValidUrl(p.sellerUrl)||isValidUrl(p.url); });
+      if(matFilt.length){
+        var sm=mkSec("3","grn","Материалы и товары","Только с прямыми ссылками ("+matFilt.length+" шт)");
+        matFilt.forEach(function(p){ sm.appendChild(mkWC(p,"material")); });
+        wrap.appendChild(sm);
+      }
+    }
+    if(R.contractors&&R.contractors.length){
+      var sc=mkSec("4","org","Субподрядчики","Кто выполнит работу — сайт / телефон");
+      R.contractors.forEach(function(p){ sc.appendChild(mkWC(p,"contractor")); });
+      wrap.appendChild(sc);
+    }
+    if(R.estimators&&R.estimators.length){
+      var se=mkSec("5","pur","Сметчики","Специалисты по составлению смет");
+      R.estimators.forEach(function(p){ se.appendChild(mkWC(p,"estimator")); });
+      wrap.appendChild(se);
+    }
+  }
+
+  // Работа — материалы (старый блок отключён для works, оставлен для совместимости)
+  if(false && R.materials&&R.materials.length){
+    var smOld=mkSec("2","grn","Материалы и товары","");
+    R.materials.forEach(function(p){ smOld.appendChild(mkWC(p,"material")); });
+    wrap.appendChild(smOld);
+  }
+
+  // Услуга
+  if(R.equipments&&R.equipments.length){
+    var eqFilt=R.equipments.filter(function(p){ return isValidUrl(p.productUrl)||isValidUrl(p.sellerUrl)||isValidUrl(p.url); });
+    if(eqFilt.length){
+      var seq=mkSec("2","grn","Оборудование","Только с прямыми ссылками ("+eqFilt.length+" шт)");
+      eqFilt.forEach(function(p){ seq.appendChild(mkWC(p,"equipment")); });
+      wrap.appendChild(seq);
+    }
+  }
+  if(R.companies&&R.companies.length){
+    var sco=mkSec("3","org","Компании-исполнители 🏢","Кто оказывает услугу — сайт / телефон");
+    R.companies.forEach(function(p){ sco.appendChild(mkWC(p,"company")); });
+    wrap.appendChild(sco);
+  }
+  if(R.specialists&&R.specialists.length){
+    var ssp=mkSec("4","pur","Специалисты / ИП 👤","Частные исполнители — OLX / телефон");
+    R.specialists.forEach(function(p){ ssp.appendChild(mkWC(p,"specialist")); });
+    wrap.appendChild(ssp);
+  }
+
+  // Блок расчёт — для goods и services (для works он уже показан выше)
+  if(mState.mode!=="works"){
+    wrap.appendChild(calcOrButton("4"));
+  }
+
+  // Рекомендации
+  if(R.recommendations&&R.recommendations.length){
+    var sr=mkSec("5","grn","Что сделать перед подачей заявки","");
+    R.recommendations.forEach(function(rec,i){
+      var ri=dv("ri"); ri.appendChild(dv("rn",String(i+1))); ri.appendChild(dv("rt",rec)); sr.appendChild(ri);
+    });
+    wrap.appendChild(sr);
+  }
+
+  // Риски
+  if(R.risks&&R.risks.length){
+    var srk=mkSec("!","org","Риски","");
+    R.risks.forEach(function(risk){ var rd=dv("rsk"); rd.appendChild(mk("span",null,"⚠ "+risk)); srk.appendChild(rd); });
+    wrap.appendChild(srk);
+  }
+
+  var nb=mk("button",{class:"bb",style:{marginTop:"24px"}},"← На главную");
+  nb.onclick=function(){ showHome(); };
+  wrap.appendChild(nb);
+  app.appendChild(wrap);
+}
+
+// Добавляем CSS для карточек результата
+var style=document.createElement("style");
+style.textContent=".rpage{padding:16px;max-width:800px;margin:0 auto}.rhead{background:linear-gradient(135deg,#1a56db,#7c3aed);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px}.rlot{font-size:12px;opacity:.7;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}.rtype{font-size:24px;font-weight:900;margin-bottom:6px}.rdesc{font-size:14px;opacity:.8}.sec{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin-bottom:16px}.sech{display:flex;align-items:center;gap:12px;margin-bottom:12px}.secn{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0}.secn.blue{background:#1a56db}.secn.grn{background:#059669}.secn.pur{background:#7c3aed}.secn.org{background:#d97706}.secn.blue2{background:#0891b2}.sect{font-size:16px;font-weight:800;color:#0f172a}.secsub{font-size:12px;color:#94a3b8;margin-bottom:12px}.pcard{border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px;background:#fafafa;position:relative}.pcard.china{background:#faf5ff;border-color:#e9d5ff}.pcard.best{border:2px solid #7c3aed;background:#faf5ff}.bestlbl{position:absolute;top:-10px;left:12px;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}.pname{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:6px}.pmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.stag{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#f1f5f9;color:#475569}.stag.blue{background:#dbeafe;color:#1e40af}.stag.grn{background:#dcfce7;color:#166534}.stag.cn{background:#fce7f3;color:#9d174d}.stag.olx{background:#fef3c7;color:#92400e}.stag.blue2{background:#e0f2fe;color:#075985}.seller{font-size:12px;color:#64748b;padding:3px 8px;background:#f8fafc;border-radius:6px}.pbtn{display:block;background:linear-gradient(135deg,#4285f4,#34a853);color:#fff;padding:12px;border-radius:10px;margin:10px 0;text-decoration:none;text-align:center;font-weight:700;font-size:13px}.prow{display:flex;align-items:baseline;gap:10px;margin:8px 0}.pprice{font-size:20px;font-weight:900;color:#0f172a}.pprice.grn{color:#059669}.pmatch{font-size:12px;color:#059669;font-weight:600;padding:4px 0}.plk{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pbuy{padding:10px 16px;background:#1a56db;color:#fff;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700}.pbuy.china{background:#7c3aed}.pphone{padding:10px 16px;background:#ecfdf5;color:#059669;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700}.tzt{width:100%;border-collapse:collapse;margin-bottom:8px}.tzt th{background:#f8fafc;padding:8px;text-align:left;font-size:12px;color:#64748b;font-weight:700;border-bottom:2px solid #e2e8f0}.tzt td{padding:8px;border-bottom:1px solid #f1f5f9;font-size:13px}.tzv{background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600}.verdict{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:12px;margin-bottom:16px}.verdict.yes{background:#ecfdf5;border:2px solid #6ee7b7}.verdict.no{background:#fef2f2;border:2px solid #fca5a5}.vi{font-size:36px}.vtitle{font-size:18px;font-weight:900;color:#0f172a;margin-bottom:4px}.vtext{font-size:13px;color:#64748b}.wbanner{display:flex;gap:12px;margin-bottom:16px}.wi{flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}.wl{font-size:11px;color:#94a3b8;text-transform:uppercase;font-weight:600;margin-bottom:4px}.wv{font-size:18px;font-weight:900;color:#0f172a}.cblock{background:#f8fafc;border-radius:10px;padding:16px}.ctitle{font-size:13px;font-weight:700;color:#64748b;margin-bottom:10px}.crow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:13px}.crow:last-child{border-bottom:none}.crow.bold .cv{font-weight:800;color:#0f172a}.crow.profit .cv{color:#059669;font-weight:900;font-size:15px}.cl{color:#64748b}.cv{font-weight:600;color:#334155}.cv.grn{color:#059669}.cv.blue{color:#1a56db}.ri{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f1f5f9}.ri:last-child{border-bottom:none}.rn{width:24px;height:24px;border-radius:6px;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}.rt{font-size:13px;color:#334155}.rsk{padding:8px 0;font-size:13px;color:#92400e;border-bottom:1px solid #fef3c7}.rsk:last-child{border-bottom:none}";
+document.head.appendChild(style);
+
+// Запуск
+renderUI();
+renderCrDisplay();
+if(DB.getCurrentUser()){
+  var _u=DB.getUser(DB.getCurrentUser().email);
+  if(!_u||_u.status==="pending") showPending();
+  else if(_u.status==="blocked") { DB.clearCurrentUser(); renderUI(); renderCrDisplay(); showLogin(""); }
+  else showHome();
+} else { showLogin(""); }
+</script>
+</body>
+</html>
